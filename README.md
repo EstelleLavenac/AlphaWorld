@@ -1,4 +1,4 @@
-# L'aventure des Lettrins
+# AlphaWorld
 
 Jeu éducatif en 3D pour enfants de CP/CE1 : on crée son personnage-lettre, puis on explore la Vallée des Sons et on rallume les cristaux en réussissant des épreuves (lecture, calcul, course, natation, vélo).
 
