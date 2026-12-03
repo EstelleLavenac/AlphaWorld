@@ -239,6 +239,55 @@ body::after{content:"";position:fixed;inset:0;background-image:var(--noise);opac
 @media(prefers-reduced-motion:reduce){.dz1,.dz2,.dz3,.dz4,#hero.party .body{animation-duration:2.4s}#confetti{display:none}}
 @media(max-height:640px){.track{height:200px}.pic{width:84px;height:84px;font-size:50px}}
 @media(prefers-reduced-motion:reduce){.bob,.coin,.walking .body,.walking .f1,.walking .f2{animation:none}.toast{transition:none}}
+
+/* ===== Création du personnage, façon « Create-a-Sim » ===== */
+#setup{padding:0;background:radial-gradient(ellipse 70% 65% at 45% 58%,#ffffff 0%,#eef5fc 42%,#c9dcf2 100%);overflow:hidden}
+#setup::after{display:none}
+.cas{position:relative;z-index:1;width:100%;flex:1;min-height:0;height:100%;display:grid;grid-template-columns:104px 1fr minmax(320px,400px);grid-template-rows:auto 1fr auto;grid-template-areas:"top top top" "rail stage panel" "bottom bottom bottom"}
+.cas-top{grid-area:top;display:flex;align-items:center;gap:14px;padding:14px 18px}
+.cas-top h2{margin:0;font-size:clamp(22px,3.4vw,30px);font-weight:900;color:#2b4a72;letter-spacing:-.02em;flex:1}
+.cas-dice.sel{background:#2f86e0}.cas-dice{width:58px;height:58px;border-radius:50%;background:#fff;font-size:28px;box-shadow:0 6px 16px rgba(43,74,114,.18)}
+.cas-rail{grid-area:rail;display:flex;flex-direction:column;gap:10px;padding:6px 0 6px 18px;overflow-y:auto}
+.cas-rail button{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;padding:0;color:#4a6b95;font:900 12.5px Nunito,system-ui,sans-serif}
+.cas-rail i{font-style:normal;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-size:27px;background:#fff;box-shadow:0 6px 14px rgba(43,74,114,.16),inset 0 -3px 0 rgba(43,74,114,.08);transition:transform .15s}
+.cas-rail button.sel i{background:linear-gradient(160deg,#5bb5f5,#2f86e0);box-shadow:0 0 0 4px #fff,0 8px 18px rgba(47,134,224,.45);transform:scale(1.06)}
+.cas-rail button.sel{color:#2f86e0}
+.cas-stage{grid-area:stage;position:relative;min-height:0}
+.cas-stage .mebig{position:absolute;inset:0;width:auto}
+.cas-stage .mebig canvas{width:100%;height:100%;max-height:none}
+.cas-stage .mebig img{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);height:70%;width:auto;max-height:none}
+.cas-floor{position:absolute;left:50%;bottom:7%;width:min(62%,420px);aspect-ratio:3.2/1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#ffffff 0%,#e3eefa 55%,#b9d1ee 100%);box-shadow:0 18px 40px -12px rgba(43,74,114,.35),inset 0 -6px 0 rgba(43,74,114,.08)}
+.cas-hint{position:absolute;left:0;right:0;bottom:1.5%;text-align:center;margin:0;font-size:13px;font-weight:800;color:#7a93b3}
+.cas-panel{grid-area:panel;margin:0 18px 0 0;background:rgba(255,255,255,.92);border-radius:24px;box-shadow:0 16px 40px rgba(43,74,114,.18);padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;min-height:0}
+.cas-panel h3{margin:0;font-size:20px;font-weight:900;color:#2b4a72}
+.cas-panel .abc{grid-template-columns:repeat(auto-fill,minmax(66px,1fr))}
+.cas-panel .abc button{background:#f1f6fc}
+.cas-panel .abc button.sel{background:#fff;box-shadow:0 0 0 3px #2f86e0,0 8px 18px rgba(47,134,224,.25)}
+.cas-panel .lrow{gap:10px}
+.cas-panel .sw{width:52px;height:52px}
+.cas-panel .sw.sel{box-shadow:0 0 0 4px #2f86e0,0 4px 10px rgba(23,36,58,.2)}
+.cas-panel .chip{min-height:54px;border-radius:16px;flex:1 1 140px;justify-content:flex-start}
+.cas-panel .chip.sel{box-shadow:0 0 0 4px #2f86e0;color:#2b4a72}
+.cas-opts{display:flex;flex-direction:column;gap:12px}.cas-opts .voice{margin:0;align-self:flex-start;background:#f1f6fc}.cas-opts .flabel{margin:0}
+.cas-bottom{grid-area:bottom;display:flex;align-items:flex-end;gap:14px;padding:12px 18px 16px}
+.cas-namebox{display:flex;flex-direction:column;gap:4px;flex:0 1 340px}
+.cas-namebox .flabel{color:#4a6b95}
+.cas-bottom #name{background:#fff;border-color:#d6e3f3}
+.cas-bottom .seg.seg-s{background:#dbe7f5;align-self:flex-end}
+.cas-go{margin-left:auto;display:flex;align-items:center;gap:10px;min-height:72px;padding:0 30px 0 12px;border-radius:40px;background:linear-gradient(160deg,#55d17a,#2fae5a);color:#fff;font:900 24px Nunito,system-ui,sans-serif;box-shadow:0 10px 24px rgba(47,174,90,.45),inset 0 -4px 0 rgba(0,0,0,.12)}
+.cas-go b{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center;font-size:28px}
+.cas-go:disabled{opacity:.45;pointer-events:none}
+.cas-rail{scrollbar-width:none}.cas-rail::-webkit-scrollbar{display:none}.cas-panel{scrollbar-width:thin}
+@media (max-height:640px) and (orientation:landscape){.cas-rail{gap:8px;justify-content:center}.cas-rail i{width:48px;height:48px;font-size:22px}.cas-rail span{display:none}.cas-top{padding:8px 18px}.cas-bottom{padding:6px 18px 10px}.cas-go{min-height:58px}}
+@media (max-width:860px),(orientation:portrait){
+  #setup{overflow-y:auto}
+  .cas{height:auto;min-height:100%;grid-template-columns:1fr;grid-template-rows:auto 40vh auto auto auto;grid-template-areas:"top" "stage" "rail" "panel" "bottom"}
+  .cas-rail{flex-direction:row;padding:6px 14px;overflow-x:auto;gap:8px}
+  .cas-rail i{width:54px;height:54px;font-size:24px}
+  .cas-panel{margin:6px 14px 0;overflow:visible}
+  .cas-bottom{position:sticky;bottom:0;flex-wrap:wrap;background:linear-gradient(180deg,rgba(238,245,252,0),#eef5fc 30%);padding-top:20px}
+  .cas-namebox{flex:1 1 200px}.cas-go{min-height:62px;font-size:21px}
+}
 </style>
 </head>
 <body>
@@ -252,25 +301,33 @@ body::after{content:"";position:fixed;inset:0;background-image:var(--noise);opac
 </section>
 
 <section id="setup">
-  <div class="card-setup">
-    <div class="shead"><button class="round" id="back" aria-label="Retour">←</button><h2>Crée ton personnage</h2></div>
-    <div class="me">
-      <div class="mebig" id="meBig"></div>
-      <div class="mefields">
-        <label class="flabel" for="name">Ton prénom</label>
-        <input id="name" type="text" maxlength="16" autocomplete="off" placeholder="Écris ton prénom">
-        <div class="seg seg-s" id="lvl"><button data-l="cp">CP</button><button data-l="ce1">CE1</button></div>
+  <div class="cas">
+    <header class="cas-top"><button class="round" id="back" aria-label="Retour">←</button><h2>Crée ton personnage</h2><button class="cas-dice" id="optsBtn" aria-label="Réglages">⚙️</button><button class="cas-dice" id="dice" aria-label="Personnage au hasard">🎲</button></header>
+    <nav class="cas-rail" id="ltabs" aria-label="Catégories">
+      <button data-t="letter" class="sel"><i>🔤</i><span>Lettre</span></button>
+      <button data-t="body"><i>🎨</i><span>Couleur</span></button>
+      <button data-t="eyes"><i>👀</i><span>Yeux</span></button>
+      <button data-t="expr"><i>😊</i><span>Visage</span></button>
+      <button data-t="hair"><i>💇</i><span>Coiffure</span></button>
+      <button data-t="acc"><i>🎒</i><span>Accessoire</span></button>
+    </nav>
+    <div class="cas-stage"><div class="mebig" id="meBig"></div><p class="cas-hint">Fais glisser pour le faire tourner</p></div>
+    <aside class="cas-panel">
+      <h3 id="lpTitle">Choisis ta lettre</h3>
+      <div class="abc" id="abc"></div>
+      <div class="lopts" id="lopts"></div>
+      <div class="cas-opts" id="optsPane" hidden>
+        <p class="flabel">Les couleurs de ton jeu</p><div class="themes" id="themes"></div>
+        <label class="voice">Voix <select id="voiceSel"><option value="">Automatique</option></select></label>
+        <button class="linkbtn" id="restart" hidden>Recommencer une nouvelle partie</button>
+        <p class="credits">Décors 3D : « Free Low Poly Forest » et « Low Poly Fly Agaric » par purepoly, « Low Poly Western » par gallacs (CC BY 4.0), « Low Poly Tree Pack » par Pasha (Sketchfab) ; « Low poly medieval tower on a small rocky island » par Orpind (Sketchfab, CC BY-NC-ND 4.0).</p>
       </div>
-    </div>
-    <p class="flabel" style="margin:0">1. Choisis ta lettre</p>
-    <div class="abc" id="abc"></div>
-    <p class="flabel" style="margin:0">2. Personnalise-la</p>
-    <div class="look"><div class="ltabs" id="ltabs"><button data-t="body" class="sel">🎨 Couleur</button><button data-t="eyes">👀 Yeux</button><button data-t="expr">😊 Visage</button><button data-t="hair">💇 Coiffure</button><button id="dice" aria-label="Au hasard">🎲</button></div><div class="lopts" id="lopts"></div></div>
-    <div><p class="flabel" style="margin:0 0 8px">Les couleurs de ton jeu</p><div class="themes" id="themes"></div></div>
-    <button class="big go" id="play-btn" disabled>Jouer</button>
-    <button class="linkbtn" id="restart" hidden>Recommencer une nouvelle partie</button>
-    <p class="credits">Décors 3D : « Free Low Poly Forest » et « Low Poly Fly Agaric » par purepoly, « Low Poly Western » par gallacs (CC BY 4.0), « Low Poly Tree Pack » par Pasha (Sketchfab) ; « Low poly medieval tower on a small rocky island » par Orpind (Sketchfab, CC BY-NC-ND 4.0).</p>
-    <label class="voice">Voix <select id="voiceSel"><option value="">Automatique</option></select></label>
+    </aside>
+    <footer class="cas-bottom">
+      <div class="cas-namebox"><label class="flabel" for="name">Ton prénom</label><input id="name" type="text" maxlength="16" autocomplete="off" placeholder="Écris ton prénom"></div>
+      <div class="seg seg-s" id="lvl"><button data-l="cp">CP</button><button data-l="ce1">CE1</button></div>
+      <button class="cas-go" id="play-btn" disabled><b>✔</b><span>Jouer</span></button>
+    </footer>
   </div>
 </section>
 
@@ -478,6 +535,17 @@ function customize(root,k,L0){
   }
   return root;
 }
+/* Vie au repos : respiration légère, bras qui oscillent, tête qui penche, clignement des yeux */
+function prepBlink(g){const T=THREE,list=[];g.updateMatrixWorld(true);
+  g.traverse(o=>{if(o.isMesh&&/^(eye|pupil|shine)/.test((o.parent&&o.parent.name&&!/^Lettrin/.test(o.parent.name)?o.parent.name:o.name)||'')){const b=new T.Box3().setFromObject(o),c=b.getCenter(new T.Vector3());o.parent.worldToLocal(c);list.push({o,y0:o.position.y,sy:o.scale.y,cy:c.y})}});
+  g.userData.blink=list;g.userData.nextBlink=performance.now()+1500}
+function idleAnim(g,t){const ud=g.userData,P=ud.parts,inn=ud.inner,b=Math.sin(t/950);
+  inn.position.y=0;inn.scale.set(1-b*.008,1+b*.018,1-b*.008);inn.rotation.z=Math.sin(t/1900)*.03;inn.rotation.x=Math.sin(t/2300)*.015;
+  if(P.armL)P.armL.o.rotation.x=P.armL.rx+Math.sin(t/1100)*.12;if(P.armR)P.armR.o.rotation.x=P.armR.rx+Math.sin(t/1100+1.3)*.12;
+  if(P.footL)P.footL.o.rotation.x=P.footL.rx;if(P.footR)P.footR.o.rotation.x=P.footR.rx;
+  const L=ud.blink;if(!L||!L.length)return;let k=1;const dtb=t-ud.nextBlink;
+  if(dtb>0){const p=dtb/160;k=p<1?1-.9*Math.sin(p*Math.PI):1;if(p>=1)ud.nextBlink=t+2200+Math.random()*2600}
+  L.forEach(e=>{e.o.scale.y=e.sy*k;e.o.position.y=e.cy-(e.cy-e.y0)*k})}
 /* Aperçu 3D tournant dans l'écran de création */
 const PRE={};
 function preview3D(){
@@ -485,34 +553,39 @@ function preview3D(){
   if(!PRE.r){const T=THREE,cv=document.createElement('canvas');cv.id='preCv';PRE.cv=cv;
     try{PRE.r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){box_.innerHTML=letterHTML(S.letter);return}
     PRE.r.outputEncoding=T.sRGBEncoding;PRE.r.setPixelRatio(Math.min(devicePixelRatio||1,2));
-    PRE.s=new T.Scene();PRE.c=new T.PerspectiveCamera(30,.85,.1,50);PRE.c.position.set(0,1.25,6.4);PRE.c.lookAt(0,1.05,0);
+    PRE.s=new T.Scene();PRE.c=new T.PerspectiveCamera(30,.85,.1,50);PRE.c.position.set(0,1.75,6.9);PRE.c.lookAt(0,.98,0);
     PRE.s.add(new T.HemisphereLight(0xffffff,0x8a7aa8,.9));const d=new T.DirectionalLight(0xfff2e0,.95);d.position.set(2,4,5);PRE.s.add(d);
-    const fl=new T.Mesh(new T.CircleGeometry(1.1,32),new T.MeshBasicMaterial({color:0x17243a,transparent:true,opacity:.12}));fl.rotation.x=-Math.PI/2;PRE.s.add(fl);
+    const fl=new T.Mesh(new T.CylinderGeometry(1.35,1.42,.16,64),new T.MeshStandardMaterial({color:new T.Color('#f4f8fd').convertSRGBToLinear(),roughness:.6}));fl.position.y=-.08;PRE.s.add(fl);const rim=new T.Mesh(new T.TorusGeometry(1.38,.03,8,64),new T.MeshBasicMaterial({color:new T.Color('#8fc2f0').convertSRGBToLinear()}));rim.rotation.x=Math.PI/2;rim.position.y=.005;PRE.s.add(rim);
     PRE.rot=0;PRE.vel=.6;let drag=null;
     cv.addEventListener('pointerdown',e=>{drag=e.clientX;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
     cv.addEventListener('pointermove',e=>{if(drag===null)return;PRE.rot+=(e.clientX-drag)*.012;drag=e.clientX;PRE.vel=0});
     cv.addEventListener('pointerup',()=>{drag=null;setTimeout(()=>PRE.vel=.6,1500)});
-    const tick=t=>{requestAnimationFrame(tick);if($('setup').style.display!=='flex'||!PRE.m)return;PRE.rot+=PRE.vel*.016;PRE.m.rotation.y=Math.sin(PRE.rot)*.9;
+    const tick=t=>{requestAnimationFrame(tick);if($('setup').style.display!=='flex'||!PRE.m)return;PRE.rot+=PRE.vel*.011;PRE.m.rotation.y=Math.sin(PRE.rot)*.8;
       const w=PRE.cv.clientWidth,h=PRE.cv.clientHeight;if(w&&(PRE.w!==w||PRE.h!==h)){PRE.w=w;PRE.h=h;PRE.r.setSize(w,h,false);PRE.c.aspect=w/h;PRE.c.updateProjectionMatrix()}
-      if(PRE.m.userData.parts){PRE.m.userData.inner.position.y=Math.abs(Math.sin(t/400))*.04}PRE.r.render(PRE.s,PRE.c)};requestAnimationFrame(tick)}
+      if(PRE.m.userData.parts)idleAnim(PRE.m,t);PRE.r.render(PRE.s,PRE.c)};requestAnimationFrame(tick)}
   if(!box_.contains(PRE.cv)){box_.innerHTML='';box_.appendChild(PRE.cv)}
   const key=S.letter+lookKey();if(PRE.key===key)return;PRE.key=key;
-  letter3D(S.letter,2.05,true).then(g=>{if(PRE.key!==key)return;if(PRE.m)PRE.s.remove(PRE.m);PRE.m=g;PRE.s.add(g)}).catch(()=>{box_.innerHTML=letterHTML(S.letter)});
+  letter3D(S.letter,2.05,true).then(g=>{if(PRE.key!==key)return;if(PRE.m)PRE.s.remove(PRE.m);PRE.m=g;prepBlink(g);PRE.s.add(g)}).catch(()=>{box_.innerHTML=letterHTML(S.letter)});
 }
-let lookTab='body';
+let lookTab='letter';
 function drawLook(){
-  const Lk=look(),o=$('lopts');document.querySelectorAll('#ltabs [data-t]').forEach(b=>b.classList.toggle('sel',b.dataset.t===lookTab));
+  const Lk=look(),o=$('lopts');$('optsBtn').classList.toggle('sel',lookTab==='opts');document.querySelectorAll('#ltabs [data-t]').forEach(b=>b.classList.toggle('sel',b.dataset.t===lookTab));
   const sw=(grp,v,cur,lab)=>`<button class="sw${(v===cur)?' sel':''}" data-g="${grp}" data-v="${v??''}" aria-label="${lab||v}" style="background:${v||'conic-gradient(#f05d5e,#ffd23f,#43b58a,#3996d2,#8b65cc,#f05d5e)'}">${v?'':'↺'}</button>`;
   const chip=(grp,[v,ic,lab],cur)=>`<button class="chip${v===cur?' sel':''}" data-g="${grp}" data-v="${v}"><span>${ic}</span>${lab}</button>`;
-  if(lookTab==='body')o.innerHTML=`<div class="lrow">${LOOK.body.map(v=>sw('body',v,Lk.body,v?null:'Couleur d\'origine')).join('')}</div><div class="lrow">${chip('acc',['1','🎒','Avec son accessoire'],Lk.acc?'1':'0')}${chip('acc',['0','🚫','Sans accessoire'],Lk.acc?'1':'0')}</div>`;
+  const TT={letter:'Choisis ta lettre',body:'Couleur',eyes:'Couleur des yeux',expr:'Expression du visage',hair:'Coiffure',acc:'Accessoire',opts:'Réglages'};$('lpTitle').textContent=TT[lookTab]||'';
+  $('abc').hidden=lookTab!=='letter';$('optsPane').hidden=lookTab!=='opts';o.hidden=lookTab==='letter'||lookTab==='opts';
+  if(lookTab==='body')o.innerHTML=`<div class="lrow">${LOOK.body.map(v=>sw('body',v,Lk.body,v?null:'Couleur d\'origine')).join('')}</div>`;
+  if(lookTab==='acc')o.innerHTML=`<div class="lrow">${chip('acc',['1','🎒','Avec son accessoire'],Lk.acc?'1':'0')}${chip('acc',['0','🚫','Sans accessoire'],Lk.acc?'1':'0')}</div><p class="flabel" style="margin:0">Chaque lettre a le sien : sac, écharpe, chapeau… S'il est sur la tête, il s'enlève quand tu choisis une coiffure.</p>`;
   if(lookTab==='eyes')o.innerHTML=`<div class="lrow">${LOOK.eyes.map(v=>sw('eyes',v,Lk.eyes||'#262636')).join('')}</div>`;
   if(lookTab==='expr')o.innerHTML=`<div class="lrow">${LOOK.expr.map(e=>chip('expr',e,Lk.expr)).join('')}</div>`;
   if(lookTab==='hair')o.innerHTML=`<div class="lrow">${LOOK.hair.map(e=>chip('hair',e,Lk.hair)).join('')}</div><p class="flabel" style="margin:4px 0 0">Couleur des cheveux</p><div class="lrow">${LOOK.hairc.map(v=>sw('hairc',v,Lk.hairc)).join('')}</div>`;
   preview3D();
 }
 function setLook(g,v){const Lk=look();if(g==='acc')Lk.acc=v==='1';else Lk[g]=v===''?null:v;S.look=Lk;save();drawLook();tone([700,940],.05)}
-$('ltabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='dice'){const p=a=>a[Math.floor(Math.random()*a.length)];S.look={body:p(LOOK.body),eyes:p(LOOK.eyes),expr:p(LOOK.expr)[0],hair:p(LOOK.hair)[0],hairc:p(LOOK.hairc),acc:Math.random()<.6};save();drawLook();tone([523,659,784],.07);say('Surprise !');return}
-  lookTab=b.dataset.t;drawLook()});
+function diceLook(){const p=a=>a[Math.floor(Math.random()*a.length)];S.look={body:p(LOOK.body),eyes:p(LOOK.eyes),expr:p(LOOK.expr)[0],hair:p(LOOK.hair)[0],hairc:p(LOOK.hairc),acc:Math.random()<.6};save();drawLook();tone([523,659,784],.07);say('Surprise !')}
+$('dice').addEventListener('click',diceLook);
+$('optsBtn').addEventListener('click',()=>{lookTab=lookTab==='opts'?'letter':'opts';drawLook()});
+$('ltabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lookTab=b.dataset.t;drawLook()});
 $('lopts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setLook(b.dataset.g,b.dataset.v);
   const lab={expr:LOOK.expr,hair:LOOK.hair}[b.dataset.g];if(lab){const f=lab.find(x=>x[0]===b.dataset.v);if(f)say(f[2])}});
 
@@ -525,7 +598,7 @@ function drawSetup(){
   document.querySelectorAll('#lvl button').forEach(b=>b.classList.toggle('sel',b.dataset.l===S.lvl));
   $('play-btn').disabled=!$('name').value.trim();
   $('restart').hidden=!hasProgress();
-  $('play-btn').textContent=hasProgress()?'Continuer à jouer':'Jouer';
+  $('play-btn').querySelector('span').textContent=hasProgress()?'Continuer':'Jouer';
 }
 const drawHome=drawSetup;
 function initThemes(){$('themes').innerHTML=Object.entries(THEMES).map(([k,t])=>`<button data-t="${k}" aria-label="Couleurs ${t.lab}"><i style="background:linear-gradient(160deg,${t.sky[0]},${t.sky[2]} 60%,${t.ui.coral})"></i>${t.lab}</button>`).join('');
@@ -879,7 +952,7 @@ function syncHero(dt,time){
   let dy=g.userData.yaw-g.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));g.rotation.y+=dy*Math.min(1,dt*10);
   g.position.copy(p);
   if(partyOn&&!chal){g.userData.phase+=dt*9;animParts(g,g.userData.phase,1);g.userData.inner.position.y=Math.abs(Math.sin(time*5))*.45}
-  else{g.userData.phase+=sp*dt*2.6;animParts(g,g.userData.phase,amt)}
+  else{g.userData.phase+=sp*dt*2.6;animParts(g,g.userData.phase,amt);const b=Math.sin(time*1.05)*(1-amt);g.userData.inner.scale.set(1-b*.008,1+b*.018,1-b*.008)}
 }
 /* Décor : arbres, champignons, fleurs, rochers des fichiers d'Estelle */
 const DECOR_URL='models/decor.glb',TPL={};
