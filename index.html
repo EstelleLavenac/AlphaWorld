@@ -890,7 +890,7 @@ function groundD(x,z){const n=DES.n,fx=Math.max(0,Math.min(n-1.001,x-DES.x0)),fz
 const dZone=(x,z)=>z>-2?(x<-8?0:1):(x>4?2:3);
 /* Murets de pierre entre les zones, avec une porte qui s'ouvre quand la zone se débloque */
 /* Une seule porte : l'entrée du désert, toujours ouverte, juste devant le point d'arrivée */
-function desertWalls(){return[{x1:-23.8,z1:1,x2:-20.2,z2:1,k:0,gate:true,ax:'z'}]}
+function desertWalls(){return[{x1:-23.8,z1:-.5,x2:-20.2,z2:-.5,k:0,gate:true,ax:'z'}]}
 const WORLDS={
  vallee:{id:'vallee',name:'La Vallée des Sons',short:'la Vallée des Sons',ic:'🌈',col:'#5cbf86,#8b65cc',spawn:[0,28.5],pc:[0,0],
   ST,NPC,ZONES,tokens:TOKEN_SPOTS,sonSpots:SON_SPOTS,wanda:WANDA,emile:EMILE,lost:[6.2,-11.8],lostK:['o','u','i'],enK:['e','a'],sonK:['w','b'],
