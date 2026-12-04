@@ -691,14 +691,14 @@ function drawLook(){
   const TT={letter:'Choisis ta lettre',body:'Couleur',eyes:'Couleur des yeux',expr:'Expression du visage',hair:'Coiffure',acc:'Accessoire',tres:'Mes trésors',opts:'Réglages'};$('lpTitle').textContent=TT[lookTab]||'';
   $('abc').hidden=lookTab!=='letter';$('optsPane').hidden=lookTab!=='opts';o.hidden=lookTab==='letter'||lookTab==='opts';
   if(lookTab==='body')o.innerHTML=`<div class="lrow">${LOOK.body.map(v=>sw('body',v,Lk.body,v?null:'Couleur d\'origine')).join('')}</div>`;
-  if(lookTab==='tres'){stInit();const wr=Lk.wear||[];o.innerHTML=`<div class="lrow">${Object.entries(REW).map(([id,r])=>{const z=ZONES.find(z=>z.rw===id);return S.won.includes(id)?`<button class="chip${wr.includes(id)?' sel':''}" data-g="wear" data-v="${id}"><span>${r.ic}</span>${r.n}</button>`:`<button class="chip locked" disabled><span>🔒</span>Termine ${z.n}</button>`}).join('')}</div><p class="flabel" style="margin:0">Gagne des trésors en terminant les zones de la vallée. Touche un trésor pour le mettre ou l’enlever.</p>`}
+  if(lookTab==='tres'){stInit();const wr=Lk.wear||[];o.innerHTML=`<div class="lrow"><button class="chip${wr.length?'':' sel'}" data-g="wear" data-v="none"><span>🚫</span>Aucun trésor</button>${Object.entries(REW).map(([id,r])=>{const z=Object.values(WORLDS).flatMap(w=>w.ZONES).find(z=>z.rw===id)||{n:'un monde'};return S.won.includes(id)?`<button class="chip${wr.includes(id)?' sel':''}" data-g="wear" data-v="${id}"><span>${r.ic}</span>${r.n}</button>`:`<button class="chip locked" disabled><span>🔒</span>Termine ${z.n}</button>`}).join('')}</div><p class="flabel" style="margin:0">Gagne des trésors en terminant les zones de la vallée. Touche un trésor pour le mettre ou l’enlever.</p>`}
   if(lookTab==='acc')o.innerHTML=`<div class="lrow">${chip('acc',['1','🎒','Avec son accessoire'],Lk.acc?'1':'0')}${chip('acc',['0','🚫','Sans accessoire'],Lk.acc?'1':'0')}</div><p class="flabel" style="margin:0">Chaque lettre a le sien : sac, écharpe, chapeau… S'il est sur la tête, il s'enlève quand tu choisis une coiffure.</p>`;
   if(lookTab==='eyes')o.innerHTML=`<div class="lrow">${LOOK.eyes.map(v=>sw('eyes',v,Lk.eyes||'#262636')).join('')}</div>`;
   if(lookTab==='expr')o.innerHTML=`<div class="lrow">${LOOK.expr.map(e=>chip('expr',e,Lk.expr)).join('')}</div>`;
   if(lookTab==='hair')o.innerHTML=`<div class="lrow">${LOOK.hair.map(e=>chip('hair',e,Lk.hair)).join('')}</div><p class="flabel" style="margin:4px 0 0">Couleur des cheveux</p><div class="lrow">${LOOK.hairc.map(v=>sw('hairc',v,Lk.hairc)).join('')}</div>`;
   preview3D();
 }
-function setLook(g,v){if(g==='wear'){wearItem(v,!(look().wear||[]).includes(v));tone([700,940],.05);return}const Lk=look();if(g==='acc')Lk.acc=v==='1';else Lk[g]=v===''?null:v;S.look=Lk;save();drawLook();tone([700,940],.05)}
+function setLook(g,v){if(g==='wear'){if(v==='none'){const Lk=look();Lk.wear=[];S.look=Lk;save();if(R)setHero3D();drawLook();return}wearItem(v,!(look().wear||[]).includes(v));tone([700,940],.05);return}const Lk=look();if(g==='acc')Lk.acc=v==='1';else Lk[g]=v===''?null:v;S.look=Lk;save();drawLook();tone([700,940],.05)}
 function diceLook(){const p=a=>a[Math.floor(Math.random()*a.length)];S.look={body:p(LOOK.body),eyes:p(LOOK.eyes),expr:p(LOOK.expr)[0],hair:p(LOOK.hair)[0],hairc:p(LOOK.hairc),acc:Math.random()<.6,wear:look().wear};save();drawLook();tone([523,659,784],.07);say('Surprise !')}
 $('dice').addEventListener('click',diceLook);
 $('optsBtn').addEventListener('click',()=>{lookTab=lookTab==='opts'?'letter':'opts';drawLook()});
@@ -815,7 +815,7 @@ function checkZones(){if(modalOpen||chal)return;stInit();
   for(let k=0;k<ZONES.length;k++){const z=ZONES[k];if(!zoneDone(k)||S.won.includes(z.rw))continue;
     S.won.push(z.rw);save();const r=REW[z.rw],last=allDone(),nx=last?null:ZONES[k+1];
     tone([523,659,784,1046,784,1046],.11);openModal();
-    panel.innerHTML=`<div class="mis"><div class="misic big">${r.ic}</div><h2>Tu as terminé ${z.n} !</h2><p>Tu gagnes un trésor : <b>${r.n}</b> !</p>${nx&&W.allOpen?'':nx?`<p class="unl">🔓 Une nouvelle zone s’ouvre : <b>${nx.N}</b> ${nx.ic}</p>`:`<p class="unl">🎉 ${W.txt.fin}</p>`}</div><div class="sbtns"><button class="big go" id="wear">${r.ic} Je le mets !</button><button class="big" id="later">Plus tard</button></div>`;
+    panel.innerHTML=`<div class="mis"><div class="misic big">${r.ic}</div><h2>Tu as terminé ${z.n} !</h2><p>Tu gagnes un trésor : <b>${r.n}</b> !</p>${nx&&W.allOpen?'':nx?`<p class="unl">🔓 Une nouvelle zone s’ouvre : <b>${nx.N}</b> ${nx.ic}</p>`:`<p class="unl">🎉 ${W.txt.fin}</p>`}</div><div class="sbtns"><button class="big go" id="wear">${r.ic} Je le mets !</button><button class="big" id="later">Non merci</button></div>`;
     sfx('chime',1,.6);say(`Bravo ! Tu as terminé ${z.n} ! Tu gagnes un trésor : ${r.n} ! `+(nx?(W.allOpen?'':`Une nouvelle zone s'ouvre : ${nx.n} !`):W.txt.fin));
     const fin=()=>{closeModal();if(nx)openCurtains(k+1);if(last)setTimeout(goFete,500);else setTimeout(checkZones,600)};
     $('wear').onclick=()=>{wearItem(z.rw,true);fin()};$('later').onclick=fin;keyH=e=>{if(e.key==='Enter')$('wear').click()};return}
