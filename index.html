@@ -467,13 +467,15 @@ const heroURL=()=>`img/l3d/${S.letter}.png`;
 const heroImg=()=>`<img src="img/l3d/${S.letter}.png" alt="" draggable="false">`;
 let ST=[{t:'lecture',p:[-3.6,11]},{t:'calcul',p:[2.6,-21]},{t:'course',p:[-20,3]},{t:'natation',p:[10.2,9]},{t:'lecture',p:[22.5,-10.5]},{t:'calcul',p:[-11,-15.5],minus:1},{t:'velo',p:[26.6,11]}];
 let NPC=[
- {p:[-3.4,24.5],k:'owl',n:'Hubert le hibou',t:"Bonjour ! Je suis Hubert le hibou. Bienvenue dans la Vallée des Sons ! Les cristaux se sont éteints : réussis les épreuves pour les rallumer. Tu savais ? Le hibou dort le jour et chasse la nuit."},
- {p:[-12,9.5],k:'cow',n:'Marguerite la vache',t:"Meuh ! Moi, je mange de l'herbe et je donne du lait. Avec le lait, on fabrique du beurre, du fromage et des yaourts. Miam !"},
- {p:[-2.4,-12],k:'L',i:5,n:'Lulu',t:"Coucou ! Une semaine, c'est sept jours : lundi, mardi, mercredi, jeudi, vendredi, samedi et dimanche. Tu peux les répéter avec moi ?"},
- {p:[9.4,-5],k:'frog',n:'Gaston la grenouille',t:"Croâ ! Avant d'être une grenouille, j'étais un têtard qui nageait dans la rivière. Et toi, tu vas nager seulement avec un adulte, d'accord ?"},
- {p:[21,-2.4],k:'cat',n:'Minou le chat',t:"Miaou ! Pour traverser la rue, on prend le passage piéton. On attend le petit bonhomme vert, et on regarde à gauche, à droite, puis encore à gauche."},
- {p:[-16,-2.6],k:'L',i:7,n:'Roro',t:"Le savais-tu ? Le soleil est une étoile, énorme et très chaude. Il ne faut jamais le regarder en face, ça abîme les yeux !"},
- {p:[21.6,8],k:'L',i:11,n:'Titi',t:"Juste là, il y a l'épreuve de vélo ! N'oublie jamais : à vélo, on met toujours son casque pour protéger sa tête."}
+ {p:[-3.4,24.5],k:'licorne',n:'Céleste la licorne',t:"Bonjour ! Je suis Céleste. Bienvenue dans la Vallée des Sons ! Les cristaux se sont éteints : réussis les épreuves pour les rallumer. Tu savais ? Quand tu regardes une étoile, tu vois une lumière partie il y a très, très longtemps. Certaines étoiles ont peut-être déjà disparu !"},
+ {p:[-12,9.5],k:'cow',n:'Marguerite la vache',t:"Meuh ! Tu savais que mon ventre a quatre poches ? J'avale l'herbe, puis je la fais remonter dans ma bouche pour la mâcher une deuxième fois. On dit que je rumine !"},
+ {p:[-2.4,-12],k:'L',i:5,n:'Lulu',t:"Tu savais ? La pieuvre a trois cœurs, et son sang est bleu ! Elle peut aussi changer de couleur en un clin d'œil pour se cacher."},
+ {p:[9.4,-5],k:'rabbit',n:'Pompon le lapin',t:"Coucou ! Mes dents ne s'arrêtent jamais de pousser, toute ma vie ! Je les use en grignotant du foin. Et je peux tourner mes deux oreilles chacune de son côté pour mieux écouter."},
+ {p:[21,-2.4],k:'cat',n:'Minou le chat',t:"Miaou ! Tu savais que je ne sens pas le goût du sucré ? Ma langue ne le reconnaît pas. Et je dors presque deux tiers de la journée… ronron !"},
+ {p:[-16,-2.6],k:'L',i:7,n:'Roro',t:"Le savais-tu ? Sur la planète Vénus, une journée dure plus longtemps qu'une année ! Elle tourne très, très lentement sur elle-même."},
+ {p:[21.6,8],k:'L',i:11,n:'Titi',t:"Juste là, c'est l'épreuve de vélo, n'oublie pas ton casque ! Tu savais ? Le colibri, un tout petit oiseau, bat des ailes plus de cinquante fois par seconde : on ne les voit même plus !"},
+ {p:[5.5,21.5],k:'dog',n:'Biscuit le chien',t:"Ouaf ! Tu savais que la truffe de chaque chien est unique, comme tes empreintes de doigts ? Et mon nez sent les odeurs des milliers de fois mieux que le tien !"},
+ {p:[-10.5,4],k:'pig',n:'Praline la cochonne',t:"Groin ! Je ne transpire presque pas. Alors quand il fait chaud, je me roule dans la boue : ça me rafraîchit et ça me protège du soleil, comme une crème solaire !"}
 ];
 const TYPES={lecture:{lab:'Lecture',ic:'Ab',c:'#f05d5e'},calcul:{lab:'Calcul',ic:'1+2',c:'#3996d2'},course:{lab:'Course',ic:'Hop !',c:'#8b65cc'},natation:{lab:'Natation',ic:'Plouf',c:'#2aa5ae'},velo:{lab:'Vélo',ic:'Dring',c:'#43b58a'}};
 
@@ -505,7 +507,8 @@ const ANIMALS={
  frog:`<svg viewBox="0 0 100 100"><ellipse cx="50" cy="96" rx="34" ry="4" fill="#000" opacity=".15"/><ellipse cx="50" cy="66" rx="40" ry="30" fill="#55b947"/><circle cx="30" cy="38" r="15" fill="#55b947"/><circle cx="70" cy="38" r="15" fill="#55b947"/>${eye(30,37,9)}${eye(70,37,9)}<path d="M30 66q20 14 40 0" stroke="#24164f" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="80" rx="22" ry="10" fill="#b6e58f"/><circle cx="24" cy="62" r="5" fill="#ff9fb4" opacity=".7"/><circle cx="76" cy="62" r="5" fill="#ff9fb4" opacity=".7"/></svg>`,
  cat:`<svg viewBox="0 0 100 118"><ellipse cx="50" cy="112" rx="28" ry="5" fill="#000" opacity=".15"/><path d="M76 96c22-4 22-34 8-40" stroke="#ff9f1c" stroke-width="9" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="84" rx="28" ry="26" fill="#ff9f1c"/><path d="M24 30 28 4 46 22zM76 30 72 4 54 22z" fill="#ff9f1c"/><circle cx="50" cy="42" r="28" fill="#ff9f1c"/>${eye(39,40,7)}${eye(61,40,7)}<path d="M47 50h6l-3 4z" fill="#ff5d73"/><path d="M50 54q-6 6-10 2M50 54q6 6 10 2M20 48h16M64 48h16" stroke="#24164f" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="90" rx="14" ry="14" fill="#ffd8a8"/></svg>`
 };
-const npcSVG=p=>p.k==='L'?charSVG(L[p.i],p.i):ANIMALS[p.k];
+const ANIM_FB={licorne:'owl',rabbit:'frog',dog:'cat',pig:'cow'};
+const npcSVG=p=>p.k==='L'?charSVG(L[p.i],p.i):(ANIMALS[p.k]||ANIMALS[ANIM_FB[p.k]]||ANIMALS.cat);
 const BIKE='<svg viewBox="0 0 100 56" width="100%"><circle cx="20" cy="38" r="16" fill="none" stroke="#24164f" stroke-width="5"/><circle cx="80" cy="38" r="16" fill="none" stroke="#24164f" stroke-width="5"/><path d="M20 38 42 14h30L80 38M42 14l14 24h24M56 38 66 8h10" stroke="#f77f00" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>';
 
 /* Sauvegarde */
@@ -925,12 +928,12 @@ const WORLDS={
  desert:{id:'desert',name:'Le Désert des Mots',short:'le Désert des Mots',ic:'🐪',col:'#f2b45c,#e0703f',spawn:[-25,6],pc:[-22,10],
   ST:[{t:'lecture',p:[-30,4]},{t:'calcul',p:[-14,30]},{t:'lecture',p:[0,14]},{t:'course',p:[8,34]},{t:'calcul',p:[32,-10],minus:1},{t:'natation',p:[20,-14]},{t:'lecture',p:[-24,-24]},{t:'velo',p:[-10,-30]}],
   NPC:[
-   {p:[-17,2],k:'L',i:0,n:'Alma',t:"Bienvenue dans le Désert des Mots ! Ici, les épreuves sont un peu plus difficiles. Rallume les cristaux, et explore tout le désert : l'oasis, le village, les dunes et les falaises !"},
-   {p:[-14,18],k:'L',i:2,n:'Iris',t:"Une oasis, c'est un endroit du désert où il y a de l'eau. Alors les palmiers peuvent pousser, et les animaux viennent boire."},
-   {p:[26,2],k:'L',i:3,n:'Olga',t:"Le dromadaire a une seule bosse, le chameau en a deux. Dans sa bosse, il garde de la graisse pour tenir longtemps sans manger."},
-   {p:[14,26],k:'L',i:9,n:'Fifi',t:"Quand il fait très chaud, on boit de l'eau souvent, on met un chapeau, et on se repose à l'ombre."},
-   {p:[24,-20],k:'L',i:10,n:'Pipo',t:"Le cactus garde l'eau dans sa tige. Et ses piquants, ce sont ses feuilles ! Comme ça, il ne perd pas son eau."},
-   {p:[-16,-18],k:'L',i:4,n:'Ulysse',t:"Dans le désert, il fait très chaud le jour, mais la nuit, il peut faire très froid ! Le sable ne garde pas la chaleur."}],
+   {p:[-17,2],k:'L',i:0,n:'Alma',t:"Bienvenue dans le Désert des Mots ! Ici, les épreuves sont un peu plus difficiles. Tu savais ? Le Sahara, le plus grand désert chaud du monde, est presque aussi grand que toute l'Europe !"},
+   {p:[-14,18],k:'L',i:2,n:'Iris',t:"Tu savais ? Dans le désert d'Atacama, au Chili, il y a des endroits où il n'a presque jamais plu depuis des centaines d'années ! C'est l'un des lieux les plus secs de la Terre."},
+   {p:[26,2],k:'L',i:3,n:'Olga',t:"La bosse du dromadaire ne contient pas d'eau, mais de la graisse ! Et quand il a très soif, il peut boire une centaine de litres d'eau en quelques minutes."},
+   {p:[14,26],k:'L',i:9,n:'Fifi',t:"Tu connais le fennec ? C'est un petit renard du désert avec d'immenses oreilles. Elles l'aident à entendre les insectes cachés sous le sable, et à se rafraîchir !"},
+   {p:[24,-20],k:'L',i:10,n:'Pipo',t:"Le plus grand cactus, le saguaro, peut vivre plus de cent cinquante ans et devenir plus haut qu'une maison de trois étages ! Ses piquants sont en fait ses feuilles."},
+   {p:[-16,-18],k:'L',i:4,n:'Ulysse',t:"Le sable peut chanter ! Quand il glisse sur certaines dunes, il fait un bruit grave, comme un moteur ou un orgue. On les appelle les dunes chantantes."}],
   ZONES:[{id:'oasis',n:'l’Oasis',N:'L’Oasis',ic:'🌴',st:[0,1],m:'lettre',rw:'casquette'},{id:'village',n:'le Village des Sables',N:'Le Village des Sables',ic:'🏺',st:[2,3],m:'mot',rw:'sac'},
    {id:'dunes',n:'les Grandes Dunes',N:'Les Grandes Dunes',ic:'🌵',st:[4,5],m:'enigme',rw:'echarpe'},{id:'falaises',n:'les Falaises Rouges',N:'Les Falaises Rouges',ic:'🏜️',st:[6,7],m:'son',rw:'medaille'}],
   tokens:[[20,14],[28,22],[16,32],[-4,38],[24,36],[30,4],[36,30],[10,20]],sonSpots:[[-34,-15],[-30,-17],[-26,-15]],wanda:[-30,-10],emile:[24,-26],lost:[-38,36],lostK:['k','x','v'],enK:['s','j'],sonK:['m','l'],
@@ -1273,7 +1276,7 @@ function loop3D(t){
   R.crys.forEach((c,i)=>{c.c.rotation.y+=dt*(S.done[i]?1.6:.5);c.c.position.y=groundH(c.x,c.z)+1.75+(S.done[i]?Math.sin(time*2+i)*.15:0)});
   R.fc.rotation.y+=dt*(partyOn?3:.8);R.fc.material.emissiveIntensity=partyOn?1.2+Math.sin(time*6)*.4:.6;
   R.water.material.emissiveIntensity=.4+Math.sin(time*1.5)*.05;if(R.water.material.map)R.water.material.map.offset.y=-time*.18;R.fx&&R.fx(dt,time);if(R.fall)R.fall.material.map.offset.y=(time*1.6)%1;
-  R.npcs.forEach((n,i)=>{n.ex.position.y=n.y+2.4+Math.sin(time*3+i)*.12});
+  R.npcs.forEach((n,i)=>{n.ex.position.y=n.y+2.4+Math.sin(time*3+i)*.12;const g=n.m3d;if(g&&g.userData.animal&&g.visible){const ii=g.userData.inner,b=Math.sin(time*2.2+i);ii.scale.y=ii.scale.x*(1+b*.025);const dx=R.pos.x-g.position.x,dz=R.pos.z-g.position.z;if(dx*dx+dz*dz<81){let dy=Math.atan2(dx,dz)-g.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));g.rotation.y+=dy*Math.min(1,dt*3)}}});
   R.clouds.forEach(c=>{c.position.x+=dt*.8;if(c.position.x>230)c.position.x=-230});
   R.dancers.forEach((d,k)=>{d.position.y=(d.userData.y0||0)+Math.abs(Math.sin(time*5+k))*.55;d.material.rotation=Math.sin(time*4+k)*.25});
   R.dancers3d.forEach(d=>{const k=d.userData.ph;d.userData.inner.position.y=Math.abs(Math.sin(time*5+k))*.5;d.rotation.y+=dt*(k%2?2:-2);animParts(d,time*8+k,1)});
@@ -1456,7 +1459,16 @@ function placeDecor(){
       const b2=new THREE.Box3().setFromObject(g);g.position.set(-6,4.5-b2.min.y-(b2.max.y-b2.min.y)*.1526,74);g.rotation.y=.6;R.scene.add(g)}).catch(e=>console.warn('tour',e));
   }).catch(e=>console.warn('décor',e));
 }
-function npcs3D(){const R0=R;NPC.forEach((p,i)=>{if(p.k!=='L')return;const k=L[p.i].k;letter3D(k,1.9).then(g=>{if(R!==R0)return;g.position.set(p.p[0],groundH(p.p[0],p.p[1]),p.p[1]);g.rotation.y=.4;R.scene.add(g);R.npcs[i].s.visible=false;R.npcs[i].m3d=g}).catch(()=>{})})}
+/* Animaux 3D (pack « Animals » de tsutomu.saito, CC BY 4.0) */
+const ANIM_URL='models/animals.glb';
+const ANIM_DEF={cat:['cat',0,10,1.25],cow:['cow',0,99,1.8],dog:['dog',0,99,1.35],licorne:['pegasus',0,99,2.1],pig:['pig',0,99,1.25],rabbit:['rabbit',0,99,1.3]};
+function animal3D(kind){const d=ANIM_DEF[kind];if(!d)return Promise.reject('animal');return loadGLB(ANIM_URL).then(sc=>{const T=THREE,[pre,a,b,h]=d,root=sc.clone(true);let holder=null;root.traverse(o=>{if(o.name==='GLTF_SceneRootNode')holder=o});
+  if(holder)holder.children.slice().forEach(c=>{const m=c.name.match(/^([a-z]+)_.*_(\d+)$/);if(!(m&&m[1]===pre&&+m[2]>=a&&+m[2]<=b))holder.remove(c)});
+  root.updateMatrixWorld(true);const box=new T.Box3().setFromObject(root),sz=box.getSize(new T.Vector3()),c=box.getCenter(new T.Vector3());
+  root.position.set(-c.x,-box.min.y,-c.z);const inner=new T.Group();inner.add(root);inner.scale.setScalar(h/Math.max(sz.y,.001));const g=new T.Group();g.add(inner);g.userData.inner=inner;
+  g.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});return g})}
+function npcs3D(){const R0=R;NPC.forEach((p,i)=>{if(p.k==='L')return;animal3D(p.k).then(g=>{if(R!==R0)return;const y=groundH(p.p[0],p.p[1]);g.position.set(p.p[0],y,p.p[1]);g.rotation.y=Math.atan2(-p.p[0],28-p.p[1]);g.userData.y0=y;g.userData.animal=true;g.userData.ph=i;R.scene.add(g);R.npcs[i].s.visible=false;R.npcs[i].m3d=g}).catch(e=>console.warn('animal',e))});
+  NPC.forEach((p,i)=>{if(p.k!=='L')return;const k=L[p.i].k;letter3D(k,1.9).then(g=>{if(R!==R0)return;g.position.set(p.p[0],groundH(p.p[0],p.p[1]),p.p[1]);g.rotation.y=.4;R.scene.add(g);R.npcs[i].s.visible=false;R.npcs[i].m3d=g}).catch(()=>{})})}
 function dancers3D(){
   const ks=shuffle('abcdefghijklmnopqrstuvwxyz'.split('').filter(k=>k!==S.letter)).slice(0,12);
   ks.forEach((k,j)=>letter3D(k,1.7).then(g=>{if(!partyOn)return;const a=j/ks.length*Math.PI*2+.13,x=W.pc[0]+Math.cos(a)*5.4,z=W.pc[1]+Math.sin(a)*5.4;g.position.set(x,groundH(x,z),z);g.rotation.y=Math.atan2(-Math.cos(a),-Math.sin(a));g.userData.y0=g.position.y;g.userData.ph=j;R.scene.add(g);R.dancers3d.push(g)}).catch(()=>{}));
