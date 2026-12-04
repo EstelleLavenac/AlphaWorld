@@ -709,7 +709,7 @@ function curtainTex(){return cTex((g,W,H)=>{const gr=g.createLinearGradient(0,0,
 function prog3D(){
   const T=THREE;if(R.P)return;const P=R.P={curt:[],tokens:[],son:[]};
   const tex=curtainTex();tex.wrapS=T.RepeatWrapping;P.tex=tex;
-  const CUR=WID==='vallee'?[[1,-13.6,0,Math.PI/2],[1,-13.8,10.7,Math.PI/2],[1,-7.6,-8.1,Math.atan2(-8,-9)],[2,0,-14.6,0],[3,21.9,0,Math.PI/2]]:[];
+  const CUR=[]; /* plus de rideaux : toutes les zones sont ouvertes */
   if(W.walls)walls3D(P);
   CUR.forEach(([k,x,z,ry])=>{const g=new T.Group();g.position.set(x,groundH(x,z),z);g.rotation.y=ry;
     const m=new T.Mesh(new T.PlaneGeometry(5.6,3.8),new T.MeshBasicMaterial({map:tex,transparent:true,opacity:.85,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending}));m.position.y=1.9;g.add(m);
@@ -898,7 +898,7 @@ const WORLDS={
   words:{cp:[['LUNE','🌙'],['LION','🦁'],['MOTO','🏍️'],['KIWI','🥝']],ce1:[['DRAGON','🐉'],['CHEVAL','🐴'],['FUSÉE','🚀'],['ÉTOILE','⭐']]},
   txt:{lost:'Je m’étais cachée derrière les rochers.',enIc:'🔭',enRole:'l’astronome',enWho:'l’astronome',sonIc:'📚',sonRole:'la bibliothécaire',sonWho:'la bibliothécaire',sonWhy:'Mes livres ont mélangé tous les sons !',
    fin:'Toute la vallée est réparée ! Retourne à la fontaine pour la grande fête !',goParty:'Retourne à la fontaine : c’est la fête !',party:'Tu as rallumé tous les cristaux de la Vallée des Sons !'},
-  block:(x,z)=>(riverDist(x,z)<2.9&&!onBridge(x,z))||Math.hypot(x,z)>37},
+  block:(x,z)=>(riverDist(x,z)<2.9&&!onBridge(x,z))||Math.hypot(x,z)>37,allOpen:true},
  desert:{id:'desert',name:'Le Désert des Mots',short:'le Désert des Mots',ic:'🐪',col:'#f2b45c,#e0703f',spawn:[-25,6],pc:[-22,10],
   ST:[{t:'lecture',p:[-30,4]},{t:'calcul',p:[-14,30]},{t:'lecture',p:[0,14]},{t:'course',p:[8,34]},{t:'calcul',p:[32,-10],minus:1},{t:'natation',p:[20,-14]},{t:'lecture',p:[-24,-24]},{t:'velo',p:[-10,-30]}],
   NPC:[
