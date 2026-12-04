@@ -233,11 +233,11 @@ body::after{content:"";position:fixed;inset:0;background-image:var(--noise);opac
 @keyframes noteup{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-140px) translateX(20px);opacity:0}}
 #cine{position:absolute;inset:0;z-index:8;pointer-events:none;display:none}#play.cine #cine{display:block;pointer-events:auto;cursor:pointer}
 #cine .bar{position:absolute;left:0;right:0;height:0;background:#05070d;transition:height .9s cubic-bezier(.6,0,.2,1)}#cine .bar.t{top:0}#cine .bar.b{bottom:0}#play.cine.on #cine .bar{height:13vh}
-#cine .card{position:absolute;left:50%;bottom:16vh;transform:translate(-50%,30px);opacity:0;text-align:center;color:#fff;transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1);width:min(92vw,640px)}
-#play.cine.title #cine .card{opacity:1;transform:translate(-50%,0)}
-#cine .card small{display:block;font-size:clamp(14px,2.2vw,18px);font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.9;text-shadow:0 2px 12px rgba(0,0,0,.5)}
-#cine .card b{display:block;font-size:clamp(30px,6vw,54px);font-weight:900;line-height:1.05;margin-top:6px;text-shadow:0 4px 24px rgba(0,0,0,.55)}
-#cine .card i{font-style:normal;display:block;font-size:clamp(44px,8vw,72px);line-height:1;margin-bottom:6px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
+#cine .ccard{position:absolute;left:50%;bottom:16vh;transform:translate(-50%,30px);opacity:0;text-align:center;color:#fff;transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1);width:min(92vw,640px)}
+#play.cine.title #cine .ccard{opacity:1;transform:translate(-50%,0)}
+#cine .ccard small{display:block;font-size:clamp(14px,2.2vw,18px);font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.9;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+#cine .ccard b{display:block;font-size:clamp(30px,6vw,54px);font-weight:900;line-height:1.05;margin-top:6px;text-shadow:0 4px 24px rgba(0,0,0,.55)}
+#cine .ccard i{font-style:normal;display:block;font-size:clamp(44px,8vw,72px);line-height:1;margin-bottom:6px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
 #cine .skip{position:absolute;right:14px;bottom:calc(13vh + 10px);font-size:13px;font-weight:800;color:rgba(255,255,255,.75)}
 #play.cine .dock,#play.cine #joy,#play.cine #jump,#play.cine #mini,#play.cine .goal,#play.cine .hint,#play.cine #partyBox{opacity:0;pointer-events:none;transition:opacity .4s}
 #confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:7}
@@ -418,7 +418,7 @@ body::after{content:"";position:fixed;inset:0;background-image:var(--noise);opac
   <div id="chud" hidden><div class="chtop"><span class="ptitle" id="chType"></span><span class="dots" id="chDots"></span></div><p id="chQ"></p><button class="say" id="chSay" hidden><i>▶</i>Réécouter</button></div>
   <div id="lanes" hidden><button id="lnL" aria-label="Couloir de gauche">◀</button><button id="lnR" aria-label="Couloir de droite">▶</button></div>
   <div id="fade"></div>
-  <div id="cine"><div class="bar t"></div><div class="bar b"></div><div class="card"><i id="cineIc"></i><small id="cineSm"></small><b id="cineTx"></b></div><span class="skip">Touche pour continuer ▸</span></div>
+  <div id="cine"><div class="bar t"></div><div class="bar b"></div><div class="ccard"><i id="cineIc"></i><small id="cineSm"></small><b id="cineTx"></b></div><span class="skip">Touche pour continuer ▸</span></div>
   <div id="confetti"></div>
   <div id="partyBox" hidden><h2>C'est la fête !</h2><p class="tot" id="partyTot"></p><div class="sbtns"><button class="big go" id="again2">Rejouer l'aventure</button><button class="big" id="menu2">Menu</button></div><button class="big go" id="map2" hidden style="margin-top:8px;width:100%">🗺️ Un nouveau monde s’ouvre !</button></div>
   <div id="nogl" hidden><p>Ton appareil n'arrive pas à afficher la 3D. Essaie avec un autre navigateur (Chrome ou Safari à jour).</p></div>
@@ -1294,8 +1294,8 @@ function cineTick(dt,time,base){const c=R.cine,T=THREE,p=R.pos;c.t+=dt;
   R.vy-=22*dt;R.y=Math.max(0,R.y+R.vy*dt);if(R.y===0)R.vy=Math.max(0,R.vy);R.hero.position.y=base+R.y;
   if(c.t>2.3&&c.t<3.1)c.spin=(c.t-2.3)/.8*Math.PI*2;else c.spin=0;
   const e=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,a=c.a0+c.t*.32,k=e(Math.min(1,c.t/2.2)),out=e(Math.max(0,(c.t-(c.dur-1.6))/1.6));
-  const close=new T.Vector3(p.x+Math.sin(a)*4.3,base+1.6,p.z+Math.cos(a)*4.3),far=new T.Vector3(p.x+Math.sin(a)*12,base+7,p.z+Math.cos(a)*12);
-  const pos=c.from.clone().lerp(close,k).lerp(far,out);R.cam.copy(pos);R.camera.position.copy(pos);R.camera.lookAt(p.x,base+1.2+R.y*.4,p.z);
+  const close=new T.Vector3(p.x+Math.sin(a)*6.4,base+2.3,p.z+Math.cos(a)*6.4),far=new T.Vector3(p.x+Math.sin(a)*12,base+7,p.z+Math.cos(a)*12);
+  const pos=c.from.clone().lerp(close,k).lerp(far,out);R.cam.copy(pos);R.camera.position.copy(pos);R.camera.lookAt(p.x,base+1.5+R.y*.3,p.z);
   if(c.t>=c.dur)cineEnd()}
 $('cine').addEventListener('pointerdown',e=>{e.preventDefault();if(R&&R.cine&&R.cine.t>1.5)cineEnd()});
 addEventListener('keydown',e=>{if(R&&R.cine&&R.cine.t>1.5&&(e.key==='Enter'||e.key===' '||e.key==='Escape'))cineEnd()});
