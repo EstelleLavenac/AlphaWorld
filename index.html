@@ -695,7 +695,7 @@ function stInit(){S.mis=S.mis||{};S.mot=S.mot||{w:null,got:[]};S.son=S.son||{n:0
 stInit();
 let zoneIdx=(x,z)=>x>21.3?3:(z<-14.5&&x>-9)?2:(x<-13.5||(x<-7&&z<-8))?1:0;
 const zoneDone=k=>ZONES[k].st.every(i=>S.done[i])&&S.mis[ZONES[k].m]===true;
-const zoneOpen=k=>k===0||zoneDone(k-1);
+const zoneOpen=k=>k===0||!!(W&&W.allOpen)||zoneDone(k-1);
 function lostLetter(){return W.lostK.find(k=>k!==S.letter)}
 function misWord(){if(!S.mot.w){S.mot.w=rnd(W.words[S.lvl==='ce1'?'ce1':'cp']);S.mot.got=[];save()}return S.mot.w}
 let TOKEN_SPOTS=[[-18,-6],[-23,9],[-28,-4],[-16,-11],[-21,14],[-30,6]];
@@ -792,8 +792,8 @@ function checkZones(){if(modalOpen||chal)return;stInit();
   for(let k=0;k<ZONES.length;k++){const z=ZONES[k];if(!zoneDone(k)||S.won.includes(z.rw))continue;
     S.won.push(z.rw);save();const r=REW[z.rw],nx=ZONES[k+1];
     tone([523,659,784,1046,784,1046],.11);openModal();
-    panel.innerHTML=`<div class="mis"><div class="misic big">${r.ic}</div><h2>Tu as terminé ${z.n} !</h2><p>Tu gagnes un trésor : <b>${r.n}</b> !</p>${nx?`<p class="unl">🔓 Une nouvelle zone s’ouvre : <b>${nx.N}</b> ${nx.ic}</p>`:`<p class="unl">🎉 ${W.txt.fin}</p>`}</div><div class="sbtns"><button class="big go" id="wear">${r.ic} Je le mets !</button><button class="big" id="later">Plus tard</button></div>`;
-    say(`Bravo ! Tu as terminé ${z.n} ! Tu gagnes un trésor : ${r.n} ! `+(nx?`Une nouvelle zone s'ouvre : ${nx.n} !`:W.txt.fin));
+    panel.innerHTML=`<div class="mis"><div class="misic big">${r.ic}</div><h2>Tu as terminé ${z.n} !</h2><p>Tu gagnes un trésor : <b>${r.n}</b> !</p>${nx&&W.allOpen?'':nx?`<p class="unl">🔓 Une nouvelle zone s’ouvre : <b>${nx.N}</b> ${nx.ic}</p>`:`<p class="unl">🎉 ${W.txt.fin}</p>`}</div><div class="sbtns"><button class="big go" id="wear">${r.ic} Je le mets !</button><button class="big" id="later">Plus tard</button></div>`;
+    say(`Bravo ! Tu as terminé ${z.n} ! Tu gagnes un trésor : ${r.n} ! `+(nx?(W.allOpen?'':`Une nouvelle zone s'ouvre : ${nx.n} !`):W.txt.fin));
     const fin=()=>{closeModal();if(nx)openCurtains(k+1);setTimeout(checkZones,600)};
     $('wear').onclick=()=>{wearItem(z.rw,true);fin()};$('later').onclick=fin;keyH=e=>{if(e.key==='Enter')$('wear').click()};return}}
 function wearItem(id,on){const Lk=look();let w=(Lk.wear||[]).filter(x=>x!==id);if(on){const sl=REW[id].slot;w=w.filter(x=>REW[x].slot!==sl);w.push(id)}Lk.wear=w;S.look=Lk;save();if(R)setHero3D();if($('setup').style.display==='flex')drawLook()}
@@ -889,14 +889,8 @@ function groundD(x,z){const n=DES.n,fx=Math.max(0,Math.min(n-1.001,x-DES.x0)),fz
   if(!w){const c=dIdx(x,z);return c<0?0:Math.min(DES.h[c],18)-DES.off}return s/w-DES.off}
 const dZone=(x,z)=>z>-2?(x<-8?0:1):(x>4?2:3);
 /* Murets de pierre entre les zones, avec une porte qui s'ouvre quand la zone se débloque */
-function desertWalls(){const segs=[];
-  const RAYS=[{k:1,ax:'x',v:-8,a:-2,b:43,gate:16},{k:2,ax:'z',v:-2,a:4,b:43,gate:20},{k:3,ax:'x',v:4,a:-43,b:-2,gate:-21},{k:3,ax:'z',v:-2,a:-43,b:-8,gate:-26}];
-  RAYS.forEach(r=>{const P=t=>r.ax==='x'?[r.v,t]:[t,r.v],ok=t=>{const [x,z]=P(t),d=.6;return r.ax==='x'?(dWalk(x-d,z)||dWalk(x+d,z)):(dWalk(x,z-d)||dWalk(x,z+d))};
-    const runs=[];let cur=null;for(let t=r.a;t<=r.b;t+=.5){if(ok(t)){if(!cur)runs.push(cur=[t,t]);else cur[1]=t}else cur=null}
-    runs.forEach(([a,b])=>{a-=.8;b+=.8;const g=r.gate>=a+2&&r.gate<=b-2?r.gate:null,parts=g===null?[[a,b]]:[[a,g-1.7],[g+1.7,b]];
-      if(g!==null){const [x1,z1]=P(g-1.7),[x2,z2]=P(g+1.7);segs.push({x1,z1,x2,z2,k:r.k,gate:true,ax:r.ax})}
-      parts.forEach(([p,q])=>{for(let t=p;t<q-.05;t+=4){const e=Math.min(q,t+4);if(e-t<.3)continue;const [x1,z1]=P(t),[x2,z2]=P(e);segs.push({x1,z1,x2,z2,k:r.k,gate:false,ax:r.ax})}})})});
-  return segs}
+/* Une seule porte : l'entrée du désert, toujours ouverte, juste devant le point d'arrivée */
+function desertWalls(){return[{x1:-23.8,z1:1,x2:-20.2,z2:1,k:0,gate:true,ax:'z'}]}
 const WORLDS={
  vallee:{id:'vallee',name:'La Vallée des Sons',short:'la Vallée des Sons',ic:'🌈',col:'#5cbf86,#8b65cc',spawn:[0,28.5],pc:[0,0],
   ST,NPC,ZONES,tokens:TOKEN_SPOTS,sonSpots:SON_SPOTS,wanda:WANDA,emile:EMILE,lost:[6.2,-11.8],lostK:['o','u','i'],enK:['e','a'],sonK:['w','b'],
@@ -907,7 +901,7 @@ const WORLDS={
  desert:{id:'desert',name:'Le Désert des Mots',short:'le Désert des Mots',ic:'🐪',col:'#f2b45c,#e0703f',spawn:[-22,5],pc:[-22,10],
   ST:[{t:'lecture',p:[-30,4]},{t:'calcul',p:[-14,30]},{t:'lecture',p:[0,14]},{t:'course',p:[8,34]},{t:'calcul',p:[32,-10],minus:1},{t:'natation',p:[20,-14]},{t:'lecture',p:[-24,-24]},{t:'velo',p:[-10,-30]}],
   NPC:[
-   {p:[-17,2],k:'L',i:0,n:'Alma',t:"Bienvenue dans le Désert des Mots ! Ici, les épreuves sont un peu plus difficiles. Rallume les cristaux, et passe les portes de pierre pour découvrir le désert."},
+   {p:[-17,2],k:'L',i:0,n:'Alma',t:"Bienvenue dans le Désert des Mots ! Ici, les épreuves sont un peu plus difficiles. Rallume les cristaux, et explore tout le désert : l'oasis, le village, les dunes et les falaises !"},
    {p:[-14,18],k:'L',i:2,n:'Iris',t:"Une oasis, c'est un endroit du désert où il y a de l'eau. Alors les palmiers peuvent pousser, et les animaux viennent boire."},
    {p:[26,2],k:'L',i:3,n:'Olga',t:"Le dromadaire a une seule bosse, le chameau en a deux. Dans sa bosse, il garde de la graisse pour tenir longtemps sans manger."},
    {p:[14,26],k:'L',i:9,n:'Fifi',t:"Quand il fait très chaud, on boit de l'eau souvent, on met un chapeau, et on se repose à l'ombre."},
@@ -919,7 +913,7 @@ const WORLDS={
   words:{cp:[['CACTUS','🌵'],['SOLEIL','☀️'],['LÉZARD','🦎'],['SABLE','⏳']],ce1:[['CHAMEAU','🐫'],['PALMIER','🌴'],['SCORPION','🦂'],['TORTUE','🐢']]},
   txt:{lost:'Je m’étais perdue dans les dunes.',enIc:'🌵',enRole:'la gardienne des dunes',enWho:'la gardienne des dunes',sonIc:'🏺',sonRole:'la marchande',sonWho:'la marchande',sonWhy:'Le vent du désert a mélangé tous mes sons !',
    fin:'Tout le désert est réveillé ! Retourne à l’oasis pour la grande fête !',goParty:'Retourne à l’oasis : c’est la fête !',party:'Tu as rallumé tous les cristaux du Désert des Mots !'},
-  block:(x,z)=>!dWalk(x,z)}
+  block:(x,z)=>!dWalk(x,z),allOpen:true}
 };
 WORLDS.vallee.ground=groundH;WORLDS.vallee.zone=zoneIdx;WORLDS.desert.ground=groundD;WORLDS.desert.zone=dZone;WORLDS.desert.walls=desertWalls();
 WORLDS.desert.riddles={cp:[['Je suis un animal du désert, avec une ou deux bosses sur le dos. Qui suis-je ?','un chameau',['un chameau','un cheval','une girafe']],['Je suis une plante qui pique et qui vit dans le désert. Qui suis-je ?','un cactus',['un cactus','une rose','un sapin']],['Je suis le nombre qui vient juste avant 20.','19',['19','21','12']],['On me boit quand on a soif. Qui suis-je ?','l’eau',['l’eau','le sable','le pain']],['Je suis jaune, très chaud, et je brille le jour. Qui suis-je ?','le Soleil',['le Soleil','la Lune','une étoile']]],
@@ -978,7 +972,7 @@ function walls3D(P){const T=THREE,stone=R.M('#d9a774'),dark=R.M('#b9805a'),wood=
     const doors=[-1,1].map(sd=>{const hinge=new T.Group();hinge.position.set(sd*(len/2-.4),gy,0);g.add(hinge);const w=len/2-.4,d=new T.Mesh(new T.BoxGeometry(w,2.3,.16),wood);d.position.set(-sd*w/2,1.15,0);d.castShadow=true;hinge.add(d);
       for(let k=0;k<3;k++){const bar=new T.Mesh(new T.BoxGeometry(w*.95,.12,.2),dark);bar.position.set(-sd*w/2,.4+k*.75,0);hinge.add(bar)}const ring=new T.Mesh(new T.TorusGeometry(.12,.03,6,14),gold);ring.position.set(-sd*(w-.3),1.1,.12);hinge.add(ring);return{h:hinge,sd}});
     const lock=picSprite('🔒');lock.scale.set(1.2,1.2,1);lock.position.y=gy+4;g.add(lock);
-    P.gates.push({s,g,doors,lock,open:zoneOpen(s.k)?1:0,anim:0})});
+    [[s.x1,s.z1],[s.x2,s.z2]].forEach(([x,z])=>OBST.push({x,z,r:.55}));P.gates.push({s,g,doors,lock,open:zoneOpen(s.k)?1:0,anim:0})});
   P.gates.forEach(q=>{if(q.open){q.doors.forEach(d=>d.h.rotation.y=d.sd*1.75);q.lock.visible=false}})}
 function gatesTick(dt){const P=R.P;if(!P||!P.gates)return;P.gates.forEach(q=>{if(!q.open&&zoneOpen(q.s.k)){q.open=1;q.anim=0.001;tone([392,523,659],.09)}
   if(q.anim){q.anim=Math.min(1,q.anim+dt*.7);const e=1-Math.pow(1-q.anim,3);q.doors.forEach(d=>d.h.rotation.y=d.sd*1.75*e);q.lock.position.y+=dt*1.5;q.lock.material.opacity=1-q.anim;if(q.anim>=1){q.anim=0;q.lock.visible=false}}})}
