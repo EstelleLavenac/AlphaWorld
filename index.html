@@ -231,6 +231,15 @@ body::after{content:"";position:fixed;inset:0;background-image:var(--noise);opac
 .balloon{position:absolute;animation:bob 3s ease-in-out infinite}
 .note{position:absolute;font-size:30px;font-weight:700;color:#5b3cc4;animation:noteup 2.4s linear infinite;opacity:0}
 @keyframes noteup{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-140px) translateX(20px);opacity:0}}
+#cine{position:absolute;inset:0;z-index:8;pointer-events:none;display:none}#play.cine #cine{display:block;pointer-events:auto;cursor:pointer}
+#cine .bar{position:absolute;left:0;right:0;height:0;background:#05070d;transition:height .9s cubic-bezier(.6,0,.2,1)}#cine .bar.t{top:0}#cine .bar.b{bottom:0}#play.cine.on #cine .bar{height:13vh}
+#cine .card{position:absolute;left:50%;bottom:16vh;transform:translate(-50%,30px);opacity:0;text-align:center;color:#fff;transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1);width:min(92vw,640px)}
+#play.cine.title #cine .card{opacity:1;transform:translate(-50%,0)}
+#cine .card small{display:block;font-size:clamp(14px,2.2vw,18px);font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.9;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+#cine .card b{display:block;font-size:clamp(30px,6vw,54px);font-weight:900;line-height:1.05;margin-top:6px;text-shadow:0 4px 24px rgba(0,0,0,.55)}
+#cine .card i{font-style:normal;display:block;font-size:clamp(44px,8vw,72px);line-height:1;margin-bottom:6px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
+#cine .skip{position:absolute;right:14px;bottom:calc(13vh + 10px);font-size:13px;font-weight:800;color:rgba(255,255,255,.75)}
+#play.cine .dock,#play.cine #joy,#play.cine #jump,#play.cine #mini,#play.cine .goal,#play.cine .hint,#play.cine #partyBox{opacity:0;pointer-events:none;transition:opacity .4s}
 #confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:7}
 #confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
@@ -409,6 +418,7 @@ body::after{content:"";position:fixed;inset:0;background-image:var(--noise);opac
   <div id="chud" hidden><div class="chtop"><span class="ptitle" id="chType"></span><span class="dots" id="chDots"></span></div><p id="chQ"></p><button class="say" id="chSay" hidden><i>▶</i>Réécouter</button></div>
   <div id="lanes" hidden><button id="lnL" aria-label="Couloir de gauche">◀</button><button id="lnR" aria-label="Couloir de droite">▶</button></div>
   <div id="fade"></div>
+  <div id="cine"><div class="bar t"></div><div class="bar b"></div><div class="card"><i id="cineIc"></i><small id="cineSm"></small><b id="cineTx"></b></div><span class="skip">Touche pour continuer ▸</span></div>
   <div id="confetti"></div>
   <div id="partyBox" hidden><h2>C'est la fête !</h2><p class="tot" id="partyTot"></p><div class="sbtns"><button class="big go" id="again2">Rejouer l'aventure</button><button class="big" id="menu2">Menu</button></div><button class="big go" id="map2" hidden style="margin-top:8px;width:100%">🗺️ Un nouveau monde s’ouvre !</button></div>
   <div id="nogl" hidden><p>Ton appareil n'arrive pas à afficher la 3D. Essaie avec un autre navigateur (Chrome ou Safari à jour).</p></div>
@@ -933,7 +943,9 @@ function wallHit(x,z){const ws=W.walls;if(!ws)return -1;for(const s of ws){if(s.
 function dispose3D(){if(!R)return;R.scene.traverse(o=>{if(o.geometry&&o.geometry.dispose)o.geometry.dispose()});try{if(R.composer){R.composer.renderTarget1.dispose();R.composer.renderTarget2.dispose()}}catch(e){}OBST.length=0;miniBase=null;R=null}
 function travel(id){if(modalOpen)closeModal();if(id===WID)return;
   fadeTo(()=>{if(R){S.px=+R.pos.x.toFixed(2);S.pz=+R.pos.z.toFixed(2)}switchWorld(id);dispose3D();enter();tone([523,659,784,1046],.1);
-    setTimeout(()=>say(`Bienvenue dans ${W.short} !`+(WID==='desert'&&!S.done.length?' Ici, les épreuves sont un peu plus difficiles.':'')),500)})}
+    S.seen=S.seen||{};const first=!S.seen[WID];S.seen[WID]=true;save();
+    if(first)setTimeout(()=>cinematic({ic:W.ic,sm:'Bienvenue dans',tx:W.name,dur:6.5,say:`Bienvenue dans ${W.short} !`+(WID==='desert'?' Ici, les épreuves sont un peu plus difficiles.':'')}),700);
+    else setTimeout(()=>say(`Bienvenue dans ${W.short} !`),500)})}
 function openMap(){openModal();$('mapBtn').classList.remove('new');
   const cards=Object.values(WORLDS).map((w,k)=>{const op=worldOpen(w.id),pr=worldProg(w.id),here=w.id===WID,done=S.wdone&&S.wdone[w.id],prev=Object.values(WORLDS)[k-1];
     return `<button class="wcard ${op?'':'lock'} ${here?'here':''}" data-w="${w.id}" ${op?'':'disabled'} style="--wc1:${w.col.split(',')[0]};--wc2:${w.col.split(',')[1]}"><span class="wci">${op?w.ic:'🔒'}</span><span class="wct"><b>${w.name}</b><small>${!op?`Termine d’abord ${prev.short}`:here?`📍 Tu es ici · ${pr.n} / ${pr.tot} cristaux`:`${pr.n} / ${pr.tot} cristaux`}${done?' · ✅':''}</small></span>${op&&!here?'<span class="wgo">Y aller ➜</span>':''}</button>`}).join('');
@@ -1199,7 +1211,7 @@ function loop3D(t){
   const dt=Math.min(.05,(t-lt)/1000||0);lt=t;const T=THREE,p=R.pos,time=t/1000;
   if(chal){chal.update(dt,time);syncHero(dt,time);R.starsP.position.copy(R.camera.position);R.sunS.position.set(R.camera.position.x+70,R.sunY??70,R.camera.position.z-220);tickSky(dt);R.clouds.forEach(c=>{c.position.x+=dt*.8;if(c.position.x>230)c.position.x=-230});draw3D();requestAnimationFrame(loop3D);return}
   let mx=0,mz=0;
-  if(!modalOpen){
+  if(!modalOpen&&!R.cine){
     if(joy.on){mx=joy.x;mz=joy.z}
     else{mx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.q||keys.a?1:0);mz=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.z||keys.w?1:0);
       if(!mx&&!mz&&R.target){const dx=R.target.x-p.x,dz=R.target.z-p.z,d=Math.hypot(dx,dz);if(d<.3){R.target=null;if(R.mark)R.mark.visible=false}else{mx=dx/d;mz=dz/d}}}
@@ -1244,6 +1256,7 @@ function loop3D(t){
   const port=innerWidth<innerHeight,off=port?{y:7.5,z:12.5}:{y:6.2,z:11.5};
   {const yw=R.camYaw||0,pt=R.camPitch||1,dd=R.camDist||1,sy=Math.sin(yw),cyw=Math.cos(yw);
    R.cam.lerp(new T.Vector3(p.x+sy*off.z*dd,base+off.y*pt*dd,p.z+cyw*off.z*dd),1-Math.pow(.004,dt));R.camera.position.copy(R.cam);R.camera.lookAt(p.x-sy*9,base+2.4,p.z-cyw*9)}
+  if(R.cine)cineTick(dt,time,base);
   R.tops.forEach(t=>{const hide=Math.hypot(t.x-p.x,t.z-p.z)>1.2&&segDist(t.x,t.z,[p.x,p.z],[R.cam.x,R.cam.z])<3.4;const o=hide?.25:1;if(t.m.opacity!==o){t.m.opacity+=(o-t.m.opacity)*.25;if(Math.abs(t.m.opacity-o)<.03)t.m.opacity=o}t.m.depthWrite=t.m.opacity>.9});
   R.sun.position.set(p.x+30,46,p.z+22);R.sun.target.position.set(p.x,0,p.z);R.sun.target.updateMatrixWorld();
   syncHero(dt,time);R.starsP.position.copy(R.camera.position);R.sunS.position.set(R.camera.position.x+70,R.sunY??70,R.camera.position.z-220);tickSky(dt);
@@ -1267,14 +1280,33 @@ function drawMini(time){const cv=$('mini');if(!cv||!R)return;const key=ZONES.map
   g.restore();
   g.save();g.translate(W/2,W/2);g.fillStyle='#17243a';g.strokeStyle='#fff';g.lineWidth=5;g.beginPath();g.moveTo(0,-20);g.lineTo(14,16);g.lineTo(0,8);g.lineTo(-14,16);g.closePath();g.stroke();g.fill();g.restore();
   if(gl){const dx=gl.x-p.x,dz=gl.z-p.z,a=Math.atan2(dx,-dz)+yw,d=Math.hypot(dx,dz)*sc;if(d>W/2-14){g.save();g.translate(W/2+Math.sin(a)*(W/2-16),W/2-Math.cos(a)*(W/2-16));g.rotate(a);g.fillStyle='#ffd23f';g.strokeStyle='#17243a';g.lineWidth=3;g.beginPath();g.moveTo(0,-12);g.lineTo(10,8);g.lineTo(-10,8);g.closePath();g.fill();g.stroke();g.restore()}}}
+/* Cinématique façon Sims : bandes noires, zoom sur le personnage qui fait la fête, titre */
+function cinematic(o){if(!R||R.cine)return;const T=THREE;R.target=null;joy.on=false;joy.x=joy.z=0;
+  R.cine={t:0,dur:o.dur||7.5,end:o.end,from:R.cam.clone(),a0:(R.camYaw||0)+Math.PI,spin:0,jumps:[1.1,2.3,3.5],skip:false};
+  $('cineIc').textContent=o.ic||'';$('cineSm').textContent=o.sm||'';$('cineTx').textContent=o.tx||'';
+  const pl=$('play');pl.classList.add('cine');requestAnimationFrame(()=>pl.classList.add('on'));
+  setTimeout(()=>{if(R&&R.cine)pl.classList.add('title')},1300);
+  tone([392,523,659,784,1046],.16);setTimeout(()=>tone([784,988,1175,1568],.12),1200);confetti(true);if(o.say)setTimeout(()=>say(o.say),900)}
+function cineEnd(){if(!R||!R.cine)return;const c=R.cine;R.cine=null;const pl=$('play');pl.classList.remove('title','on');setTimeout(()=>pl.classList.remove('cine'),500);
+  if(!partyOn)confetti(false);R.y=0;R.vy=0;R.camT=performance.now();c.end&&c.end()}
+function cineTick(dt,time,base){const c=R.cine,T=THREE,p=R.pos;c.t+=dt;
+  c.jumps.forEach((j,k)=>{if(j!==null&&c.t>=j){c.jumps[k]=null;R.vy=7.4;hop()}});
+  R.vy-=22*dt;R.y=Math.max(0,R.y+R.vy*dt);if(R.y===0)R.vy=Math.max(0,R.vy);R.hero.position.y=base+R.y;
+  if(c.t>2.3&&c.t<3.1)c.spin=(c.t-2.3)/.8*Math.PI*2;else c.spin=0;
+  const e=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,a=c.a0+c.t*.32,k=e(Math.min(1,c.t/2.2)),out=e(Math.max(0,(c.t-(c.dur-1.6))/1.6));
+  const close=new T.Vector3(p.x+Math.sin(a)*4.3,base+1.6,p.z+Math.cos(a)*4.3),far=new T.Vector3(p.x+Math.sin(a)*12,base+7,p.z+Math.cos(a)*12);
+  const pos=c.from.clone().lerp(close,k).lerp(far,out);R.cam.copy(pos);R.camera.position.copy(pos);R.camera.lookAt(p.x,base+1.2+R.y*.4,p.z);
+  if(c.t>=c.dur)cineEnd()}
+$('cine').addEventListener('pointerdown',e=>{e.preventDefault();if(R&&R.cine&&R.cine.t>1.5)cineEnd()});
+addEventListener('keydown',e=>{if(R&&R.cine&&R.cine.t>1.5&&(e.key==='Enter'||e.key===' '||e.key==='Escape'))cineEnd()});
 function startParty(first){
   partyOn=true;const T=THREE,has3D=!!THREE.GLTFLoader;if(has3D)dancers3D();const crowd=(has3D?[]:L.map((o,i)=>({svg:charSVG(o,i),i})).filter(c=>c.i!==L.findIndex(o=>o.k===S.letter))).concat(['owl','cow','frog','cat'].map(k=>({svg:ANIMALS[k]})));
   crowd.forEach((c,k)=>{const a=k/crowd.length*Math.PI*2,s=sprite(svgURL(c.svg),c.svg===ANIMALS.cow?1.6:1.5),x=W.pc[0]+Math.cos(a)*5.2,z=W.pc[1]+Math.sin(a)*5.2;s.position.set(x,groundH(x,z),z);s.userData.y0=s.position.y;R.scene.add(s);R.dancers.push(s)});
   confetti(true);startMusic();const tot=S.stars.reduce((x,y)=>x+(y||0),0);
   $('partyTot').innerHTML=`<b>★ ${tot}</b> étoiles sur ${ST.length*3} · ${S.coins.length} jetons`;
-  if(first){tone([523,659,784,1046,784,1046,1318],.12);const nw=WID==='vallee'&&!(S.wdone&&S.wdone.vallee);S.wdone=S.wdone||{};S.wdone[WID]=true;save();$('map2').hidden=WID!=='vallee';if(nw)$('mapBtn').classList.add('new');
+  if(first){tone([523,659,784,1046,784,1046,1318],.12);const nw=WID==='vallee'&&!(S.wdone&&S.wdone.vallee);S.wdone=S.wdone||{};S.wdone[WID]=true;save();$('map2').hidden=WID!=='vallee';if(nw){$('mapBtn').classList.add('new');R.newWorld=true}
     say(`Bravo ${S.name||''} ! ${W.txt.party} Tout le monde danse pour toi. Tu as gagné ${tot} étoiles et ramassé ${S.coins.length} jetons !`+(nw?' Et un nouveau monde s\'ouvre : le Désert des Mots ! Regarde la carte des mondes.':''))}
-  setTimeout(()=>{$('partyBox').hidden=false},first?2500:0);
+  if(first&&R.newWorld){R.newWorld=false;setTimeout(()=>cinematic({ic:'🐪',sm:'Nouveau monde débloqué !',tx:'Le Désert des Mots',dur:8,end:()=>{$('partyBox').hidden=false;openMap()}}),2600)}else setTimeout(()=>{$('partyBox').hidden=false},first?2500:0);
 }
 $('again2').onclick=()=>{reset();enter();say("C'est reparti !")};
 $('menu2').onclick=()=>$('quit').click();
@@ -1303,11 +1335,11 @@ function syncHero(dt,time){
   const g=R.hero3d;if(!g)return;R.hero.visible=false;R.hb.visible=false;
   const p=R.hero.position,d=p.clone().sub(g.userData.last);d.y=0;g.userData.last.copy(p);
   const sp=d.length()/Math.max(dt,1e-3),amt=Math.min(1,sp/4);
-  const faceCam=(chal&&chal.faceCam&&sp<.3)||(partyOn&&!chal);
-  if(sp>.3)g.userData.yaw=Math.atan2(d.x,d.z);else if(faceCam)g.userData.yaw=0;
+  const dance=(partyOn||R.cine)&&!chal,faceCam=(chal&&chal.faceCam&&sp<.3)||dance;
+  if(sp>.3)g.userData.yaw=Math.atan2(d.x,d.z);else if(R.cine)g.userData.yaw=Math.atan2(R.camera.position.x-p.x,R.camera.position.z-p.z)+(R.cine.spin||0);else if(faceCam)g.userData.yaw=0;
   let dy=g.userData.yaw-g.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));g.rotation.y+=dy*Math.min(1,dt*10);
   g.position.copy(p);
-  if(partyOn&&!chal){g.userData.phase+=dt*9;animParts(g,g.userData.phase,1);g.userData.inner.position.y=Math.abs(Math.sin(time*5))*.45}
+  if(dance){g.userData.phase+=dt*9;animParts(g,g.userData.phase,1);g.userData.inner.position.y=Math.abs(Math.sin(time*5))*.45}
   else{g.userData.phase+=sp*dt*2.6;animParts(g,g.userData.phase,amt);const b=Math.sin(time*1.05)*(1-amt);g.userData.inner.scale.set(1-b*.008,1+b*.018,1-b*.008)}
 }
 /* Décor : arbres, champignons, fleurs, rochers des fichiers d'Estelle */
