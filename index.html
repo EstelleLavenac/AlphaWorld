@@ -389,7 +389,7 @@ body::after{content:"";position:fixed;inset:0;background-image:var(--noise);opac
         <p class="flabel">Les couleurs de ton jeu</p><div class="themes" id="themes"></div>
         <label class="voice" hidden>Voix <select id="voiceSel"><option value="">Automatique</option></select></label>
         <button class="linkbtn" id="restart" hidden>Recommencer une nouvelle partie</button>
-        <p class="credits">Décors 3D : « Free Low Poly Forest » et « Low Poly Fly Agaric » par purepoly, « Low Poly Western » par gallacs (CC BY 4.0), « Low Poly Tree Pack » par Pasha (Sketchfab) ; « Low poly medieval tower on a small rocky island » par Orpind (Sketchfab, CC BY-NC-ND 4.0) ; « Low Poly Desert » par Edwin3D (Sketchfab) ; « Animals » par tsutomu.saito (Sketchfab, CC BY 4.0). Musique de la vallée : « Spring Waltz of the Glen », geoffharvey (Pixabay).</p>
+        <p class="credits">Décors 3D : « Free Low Poly Forest » et « Low Poly Fly Agaric » par purepoly, « Low Poly Western » par gallacs (CC BY 4.0), « Low Poly Tree Pack » par Pasha (Sketchfab) ; « Low poly medieval tower on a small rocky island » par Orpind (Sketchfab, CC BY-NC-ND 4.0) ; « Low Poly Desert » par Edwin3D (Sketchfab) ; « Animals » par tsutomu.saito (Sketchfab, CC BY 4.0). Musique de la vallée : « Spring Waltz of the Glen », geoffharvey (Pixabay). Bruitages : Universfield et Emand Edroff (Pixabay).</p>
       </div>
     </aside>
     <footer class="cas-bottom">
@@ -531,6 +531,10 @@ let capT=0;function caption(t){const c=$('cap');if(!c)return;c.textContent=t;c.c
 function say(t,rate=.88){if(!modalOpen&&!chal)caption(t);return;/* voix désactivée */try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';
   const v=voices.find(x=>x.name===S.voice)||voices.find(x=>/Denise/i.test(x.name))||voices.find(x=>/fr.FR/i.test(x.lang)&&/Natural|Online|Premium|Enhanced|améliorée/i.test(x.name))||voices.find(x=>/fr.FR/i.test(x.lang))||voices[0];if(v)u.voice=v;u.rate=rate;u.pitch=1.1;speechSynthesis.speak(u)}catch(e){}}
 let ac=null;
+/* Bruitages (Pixabay) : « plop » de la création du personnage, carillon féerique des grands moments */
+const SFX={pop:'audio/pop.mp3',chime:'audio/chime.mp3'},SFXB={},SFXL={};
+function sfxLoad(k){if(!SFXL[k]){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return Promise.reject(e)}SFXL[k]=fetch(SFX[k]).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,ko)=>ac.decodeAudioData(a,ok,ko))).then(b=>SFXB[k]=b)}return SFXL[k]}
+function sfx(k,rate=1,vol=.55){if(S.mute)return;try{const play=b=>{if(ac.state==='suspended')ac.resume();const src=ac.createBufferSource(),g=ac.createGain();src.buffer=b;src.playbackRate.value=rate;g.gain.value=vol;src.connect(g);g.connect(ac.destination);src.start()};if(SFXB[k])play(SFXB[k]);else sfxLoad(k).then(play).catch(()=>{})}catch(e){}}
 function tone(fr,d=.1,type='triangle'){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();fr.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;const t=ac.currentTime+i*d;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d*1.6);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d*1.8)})}catch(e){}}
 const good=()=>tone([523,659,784,1046],.08),bad=()=>tone([240,180],.12,'sine'),ding=()=>tone([988,1319],.06),hop=()=>tone([440,660],.05);
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1000)}
@@ -812,7 +816,7 @@ function checkZones(){if(modalOpen||chal)return;stInit();
     S.won.push(z.rw);save();const r=REW[z.rw],last=allDone(),nx=last?null:ZONES[k+1];
     tone([523,659,784,1046,784,1046],.11);openModal();
     panel.innerHTML=`<div class="mis"><div class="misic big">${r.ic}</div><h2>Tu as terminé ${z.n} !</h2><p>Tu gagnes un trésor : <b>${r.n}</b> !</p>${nx&&W.allOpen?'':nx?`<p class="unl">🔓 Une nouvelle zone s’ouvre : <b>${nx.N}</b> ${nx.ic}</p>`:`<p class="unl">🎉 ${W.txt.fin}</p>`}</div><div class="sbtns"><button class="big go" id="wear">${r.ic} Je le mets !</button><button class="big" id="later">Plus tard</button></div>`;
-    say(`Bravo ! Tu as terminé ${z.n} ! Tu gagnes un trésor : ${r.n} ! `+(nx?(W.allOpen?'':`Une nouvelle zone s'ouvre : ${nx.n} !`):W.txt.fin));
+    sfx('chime',1,.6);say(`Bravo ! Tu as terminé ${z.n} ! Tu gagnes un trésor : ${r.n} ! `+(nx?(W.allOpen?'':`Une nouvelle zone s'ouvre : ${nx.n} !`):W.txt.fin));
     const fin=()=>{closeModal();if(nx)openCurtains(k+1);if(last)setTimeout(goFete,500);else setTimeout(checkZones,600)};
     $('wear').onclick=()=>{wearItem(z.rw,true);fin()};$('later').onclick=fin;keyH=e=>{if(e.key==='Enter')$('wear').click()};return}
   /* tous les cristaux brillent mais il reste des missions : on le dit clairement */
@@ -850,7 +854,7 @@ const drawHome=drawSetup;
 function initThemes(){$('themes').innerHTML=Object.entries(THEMES).map(([k,t])=>`<button data-t="${k}" aria-label="Couleurs ${t.lab}"><i style="background:linear-gradient(160deg,${t.sky[0]},${t.sky[2]} 60%,${t.ui.coral})"></i>${t.lab}</button>`).join('');
 $('themes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.theme=b.dataset.t;save();applyTheme();tone([660,880],.06)});
 applyTheme()}
-$('begin').onclick=()=>{unlockAudio();playMusic('create');show('setup');$('name').value=S.name||'';drawSetup();say('Choisis ton personnage, puis écris ton prénom.')};
+$('begin').onclick=()=>{unlockAudio();sfxLoad('pop').catch(()=>{});sfxLoad('chime').catch(()=>{});playMusic('create');show('setup');$('name').value=S.name||'';drawSetup();say('Choisis ton personnage, puis écris ton prénom.')};
 $('back').onclick=()=>{playMusic(null);try{speechSynthesis.cancel()}catch(e){}show('home')};
 document.querySelectorAll('.mute:not(#mute2)').forEach(b=>{b.textContent=S.mute?'🔇':'🔊';b.addEventListener('click',e=>{e.stopPropagation();toggleMute()})});
 $('mute2').addEventListener('click',e=>{e.stopPropagation();toggleMute()});const sndIcon=()=>{$('mute2').textContent=S.mute?'🔇':'🔊'};sndIcon();
@@ -859,6 +863,7 @@ $('lvl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 $('name').addEventListener('input',()=>{$('play-btn').disabled=!$('name').value.trim()});
 $('name').addEventListener('keydown',e=>{if(e.key==='Enter'&&$('name').value.trim())$('play-btn').click()});
 const reset=()=>{S.px=W.spawn[0];S.pz=W.spawn[1];S.done=[];S.stars=[];S.coins=[];S.talked=[];S.mis={};S.mot={w:null,got:[]};S.son={n:0};if(R){partyOn=false;dispose3D()}save()};
+$('setup').addEventListener('pointerdown',e=>{const b=e.target.closest('button,.opt,[data-k],[data-v]');if(!b)return;if(b.id==='play-btn'||b.id==='dice')sfx('chime',1,.5);else sfx('pop',.92+Math.random()*.22,.6)},true);
 $('play-btn').onclick=()=>{
   S.name=$('name').value.trim().slice(0,16);const cont=hasProgress();if(!cont)reset();save();
   $('setup').style.display='none';enter();
@@ -1317,7 +1322,7 @@ function cinematic(o){if(!R||R.cine)return;const T=THREE;R.target=null;joy.on=fa
   $('cineIc').textContent=o.ic||'';$('cineSm').textContent=o.sm||'';$('cineTx').textContent=o.tx||'';
   const pl=$('play');pl.classList.add('cine');requestAnimationFrame(()=>pl.classList.add('on'));
   setTimeout(()=>{if(R&&R.cine)pl.classList.add('title')},1300);
-  tone([392,523,659,784,1046],.16);setTimeout(()=>tone([784,988,1175,1568],.12),1200);confetti(true);if(o.say)setTimeout(()=>say(o.say),900)}
+  sfx('chime',1,.7);setTimeout(()=>sfx('chime',1.25,.5),1300);confetti(true);if(o.say)setTimeout(()=>say(o.say),900)}
 function cineEnd(){if(!R||!R.cine)return;const c=R.cine;R.cine=null;const pl=$('play');pl.classList.remove('title','on');setTimeout(()=>pl.classList.remove('cine'),500);
   if(!partyOn)confetti(false);R.y=0;R.vy=0;R.camT=performance.now();c.end&&c.end()}
 function cineTick(dt,time,base){const c=R.cine,T=THREE,p=R.pos;c.t+=dt;
