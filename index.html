@@ -811,7 +811,7 @@ function checkZones(){if(modalOpen||chal)return;stInit();
     panel.innerHTML=`<div class="mis"><div class="misic big">💎</div><h2>Tous les cristaux brillent !</h2><p>Pour terminer ${W.short}, il te reste ${left.length>1?'ces missions':'cette mission'} :</p><div class="bmis">${left.map(z=>`<span class="bmi">${MIS[z.m].ic} ${MIS[z.m].n} · ${z.N}</span>`).join('')}</div><p>Suis la flèche jaune !</p></div><div class="sbtns"><button class="big go" id="mOk">C’est parti !</button></div>`;
     say(`Bravo, tous les cristaux brillent ! Pour terminer, il te reste ${left.length} mission${left.length>1?'s':''}. Suis la flèche jaune !`);$('mOk').onclick=closeModal;keyH=e=>{if(e.key==='Enter')closeModal()}}}
 /* Monde terminé : on rejoint directement la fête */
-function goFete(){if(!R||partyOn||chal||!allDone())return;if(modalOpen)closeModal();fadeTo(()=>{const x=W.pc[0],z=W.pc[1]+(WID==='vallee'?8.5:6);R.pos.set(x,0,z);R.target=null;R.camYaw=0;R.cam.set(x,groundH(x,z)+7,z+12);startParty(true)})}
+function goFete(){if(!R||partyOn||chal||!allDone())return;if(modalOpen)closeModal();fadeTo(()=>{const x=W.pc[0],z=W.pc[1]+(WID==='vallee'?5.2:6);R.pos.set(x,0,z);R.target=null;R.camYaw=0;R.cam.set(x,groundH(x,z)+7,z+12);startParty(true)})}
 function wearItem(id,on){const Lk=look();let w=(Lk.wear||[]).filter(x=>x!==id);if(on){const sl=REW[id].slot;w=w.filter(x=>REW[x].slot!==sl);w.push(id)}Lk.wear=w;S.look=Lk;save();if(R)setHero3D();if($('setup').style.display==='flex')drawLook()}
 /* --- carnet de progrès --- */
 function openBook(){openModal();stInit();const lvl=S.lvl==='ce1'?'ce1':'cp';
@@ -1312,7 +1312,7 @@ function startParty(first){
   $('partyTot').innerHTML=`<b>★ ${tot}</b> étoiles sur ${ST.length*3} · ${S.coins.length} jetons`;
   if(first){tone([523,659,784,1046,784,1046,1318],.12);const nw=WID==='vallee'&&!(S.wdone&&S.wdone.vallee);S.wdone=S.wdone||{};S.wdone[WID]=true;save();$('map2').hidden=WID!=='vallee';if(nw){$('mapBtn').classList.add('new');R.newWorld=true}
     say(`Bravo ${S.name||''} ! ${W.txt.party} Tout le monde danse pour toi. Tu as gagné ${tot} étoiles et ramassé ${S.coins.length} jetons !`+(nw?' Et un nouveau monde s\'ouvre : le Désert des Mots ! Regarde la carte des mondes.':''))}
-  if(first&&R.newWorld){R.newWorld=false;setTimeout(()=>cinematic({a0:Math.atan2(R.pos.x-W.pc[0],R.pos.z-W.pc[1]),ic:'🐪',sm:'Nouveau monde débloqué !',tx:'Le Désert des Mots',dur:8,end:()=>{$('partyBox').hidden=false;openMap()}}),2600)}else setTimeout(()=>{$('partyBox').hidden=false},first?2500:0);
+  if(first&&R.newWorld){R.newWorld=false;setTimeout(()=>cinematic({a0:Math.atan2(R.pos.x-W.pc[0],R.pos.z-W.pc[1])+.7,ic:'🐪',sm:'Nouveau monde débloqué !',tx:'Le Désert des Mots',dur:8,end:()=>{$('partyBox').hidden=false;openMap()}}),2600)}else setTimeout(()=>{$('partyBox').hidden=false},first?2500:0);
 }
 $('again2').onclick=()=>{reset();enter();say("C'est reparti !")};
 $('menu2').onclick=()=>$('quit').click();
