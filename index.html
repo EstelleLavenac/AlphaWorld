@@ -334,6 +334,9 @@ body::after{content:"";position:fixed;inset:0;background-image:var(--noise);opac
 @media(max-width:760px){#play .hint{display:none}}
 #play .goal{top:12px}#play #mini{top:10px}
 @media(max-width:520px){#play .goal{max-width:calc(100% - 130px);left:10px;transform:none;white-space:normal}}
+.cap{position:fixed;left:50%;bottom:110px;transform:translate(-50%,14px);max-width:min(560px,calc(100% - 28px));background:rgba(23,36,58,.86);color:#fff;font-weight:800;font-size:17px;line-height:1.35;padding:10px 16px;border-radius:16px;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:30}.cap.on{opacity:1;transform:translate(-50%,0)}
+.sndrow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;background:#f5f6f8;border-radius:16px;padding:8px 8px 8px 16px;margin-top:10px;font-weight:900;font-size:18px}
+.tg{min-width:120px;min-height:46px;border-radius:14px;background:#dfe3ea;color:#6b7690;font-weight:900;font-size:16px}.tg.on{background:#3fc1c9;color:#fff}.tg:disabled{opacity:.5}
 .wmap{display:flex;flex-direction:column;gap:10px;width:100%;margin-top:6px}
 .wcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:20px;color:#fff;background:linear-gradient(120deg,var(--wc1),var(--wc2));box-shadow:0 6px 0 rgba(23,36,58,.18);font:inherit;cursor:pointer;border:3px solid transparent}
 .wcard.here{border-color:#ffd23f}.wcard.lock{filter:grayscale(.85);opacity:.6;cursor:default}
@@ -420,6 +423,7 @@ body::after{content:"";position:fixed;inset:0;background-image:var(--noise);opac
   <div id="fade"></div>
   <div id="cine"><div class="bar t"></div><div class="bar b"></div><div class="ccard"><i id="cineIc"></i><small id="cineSm"></small><b id="cineTx"></b></div><span class="skip">Touche pour continuer ▸</span></div>
   <div id="confetti"></div>
+  <div class="cap" id="cap" aria-live="polite"></div>
   <div id="partyBox" hidden><h2>C'est la fête !</h2><p class="tot" id="partyTot"></p><div class="sbtns"><button class="big go" id="again2">Rejouer l'aventure</button><button class="big" id="menu2">Menu</button></div><button class="big go" id="map2" hidden style="margin-top:8px;width:100%">🗺️ Un nouveau monde s’ouvre !</button></div>
   <div id="nogl" hidden><p>Ton appareil n'arrive pas à afficher la 3D. Essaie avec un autre navigateur (Chrome ou Safari à jour).</p></div>
 </section>
@@ -519,7 +523,9 @@ function loadVoices(){try{voices=speechSynthesis.getVoices().filter(v=>/^fr/i.te
   $('voiceSel').value=voices.some(v=>v.name===S.voice)?S.voice:''}
 try{loadVoices();speechSynthesis.onvoiceschanged=loadVoices}catch(e){}
 $('voiceSel').onchange=e=>{S.voice=e.target.value;save();say('Bonjour ! Voici ma voix.')};
-function say(t,rate=.88){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';
+const ttsOK=()=>{try{return 'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined'&&(voices.length>0||speechSynthesis.getVoices().length>0)}catch(e){return false}};
+let capT=0;function caption(t){const c=$('cap');if(!c)return;c.textContent=t;c.classList.add('on');clearTimeout(capT);capT=setTimeout(()=>c.classList.remove('on'),2600+t.length*55)}
+function say(t,rate=.88){if(!S.novoice&&ttsOK()&&!S.capAlways){}else{caption(t)}if(S.novoice)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';
   const v=voices.find(x=>x.name===S.voice)||voices.find(x=>/Denise/i.test(x.name))||voices.find(x=>/fr.FR/i.test(x.lang)&&/Natural|Online|Premium|Enhanced|améliorée/i.test(x.name))||voices.find(x=>/fr.FR/i.test(x.lang))||voices[0];if(v)u.voice=v;u.rate=rate;u.pitch=1.1;speechSynthesis.speak(u)}catch(e){}}
 let ac=null;
 function tone(fr,d=.1,type='triangle'){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();fr.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;const t=ac.currentTime+i*d;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d*1.6);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d*1.8)})}catch(e){}}
@@ -843,7 +849,8 @@ $('themes').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 applyTheme()}
 $('begin').onclick=()=>{unlockAudio();playMusic('create');show('setup');$('name').value=S.name||'';drawSetup();say('Choisis ton personnage, puis écris ton prénom.')};
 $('back').onclick=()=>{playMusic('home');show('home')};
-document.querySelectorAll('.mute').forEach(b=>{b.textContent=S.mute?'🔇':'🔊';b.addEventListener('click',e=>{e.stopPropagation();toggleMute()})});
+document.querySelectorAll('.mute:not(#mute2)').forEach(b=>{b.textContent=S.mute?'🔇':'🔊';b.addEventListener('click',e=>{e.stopPropagation();toggleMute()})});
+$('mute2').addEventListener('click',e=>{e.stopPropagation();if(!modalOpen&&!chal)openSound()});const sndIcon=()=>{$('mute2').textContent=(S.mute&&S.novoice)?'🔇':'🔊'};sndIcon();
 $('abc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.letter=b.dataset.k;save();drawSetup();tone([660,880],.06);say(`Tu as choisi ${NAMES[S.letter]}, la lettre ${S.letter.toUpperCase()} !`)});
 $('lvl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.lvl=b.dataset.l;save();drawSetup()});
 $('name').addEventListener('input',()=>{$('play-btn').disabled=!$('name').value.trim()});
@@ -871,7 +878,7 @@ function playMusic(k){
 }
 function unlockAudio(){Object.keys(MUS).forEach(k=>{if(AUD[k])return;const a=AUD[k]=Object.assign(new Audio(MUS[k]),{loop:true,preload:'auto'});if(k==='home')return;a.muted=true;a.play().then(()=>{a.pause();a.currentTime=0;a.muted=false}).catch(()=>{a.muted=false})})}
 function duck(on){const a=AUD[curMus];if(a&&!S.mute)a.volume=VOL[curMus]*(on?.35:1)}
-function toggleMute(){S.mute=!S.mute;save();document.querySelectorAll('.mute').forEach(b=>b.textContent=S.mute?'🔇':'🔊');if(S.mute)Object.values(AUD).forEach(a=>a.pause());else playMusic(curMus)}
+function toggleMute(){S.mute=!S.mute;save();document.querySelectorAll('.mute:not(#mute2)').forEach(b=>b.textContent=S.mute?'🔇':'🔊');if(typeof sndIcon==='function')sndIcon();if(S.mute)Object.values(AUD).forEach(a=>a.pause());else playMusic(curMus)}
 const startMusic=()=>playMusic('party'),stopMusic=()=>playMusic(running?worldMus():null);
 function confetti(on){const c=$('confetti');c.innerHTML=on?Array.from({length:44},(_,k)=>`<i style="left:${Math.random()*100}%;background:${['#ffd66b','#3fc1c9','#f05d5e','#8b65cc','#43b58a','#fff'][k%6]};animation-duration:${2.6+Math.random()*2.4}s;animation-delay:${-Math.random()*4}s"></i>`).join(''):''}
 
@@ -952,6 +959,21 @@ function travel(id){if(modalOpen)closeModal();if(id===WID)return;
     S.seen=S.seen||{};const first=!S.seen[WID];S.seen[WID]=true;save();
     if(first)setTimeout(()=>cinematic({ic:W.ic,sm:'Bienvenue dans',tx:W.name,dur:6.5,say:`Bienvenue dans ${W.short} !`+(WID==='desert'?' Ici, les épreuves sont un peu plus difficiles.':'')}),700);
     else setTimeout(()=>say(`Bienvenue dans ${W.short} !`),500)})}
+function openSound(){openModal();const ok=ttsOK();
+  const opts=voices.map(v=>`<option value="${v.name.replace(/"/g,'&quot;')}" ${v.name===S.voice?'selected':''}>${v.name.replace(/</g,'&lt;')}</option>`).join('');
+  panel.innerHTML=`<div class="mis"><div class="misic">🔊</div><h2>Le son</h2>
+    <div class="sndrow"><span>🎵 Musique</span><button class="tg ${S.mute?'':'on'}" id="tgMus">${S.mute?'Coupée':'Activée'}</button></div>
+    <div class="sndrow"><span>🗣️ Voix</span><button class="tg ${S.novoice||!ok?'':'on'}" id="tgVox">${S.novoice||!ok?'Coupée':'Activée'}</button></div>
+    ${ok?`<label class="voice">Choisir la voix <select id="voiceSel2"><option value="">Automatique</option>${opts}</select></label>`:`<p class="unl">🔈 La voix n’est pas disponible dans ce navigateur. Les phrases s’affichent à l’écran. Pour entendre la voix, ouvre le jeu dans Chrome ou Safari.</p>`}
+    <div class="sndrow"><span>💬 Sous-titres</span><button class="tg ${S.capAlways?'on':''}" id="tgCap">${S.capAlways?'Toujours':'Si pas de voix'}</button></div></div>
+    <div class="sbtns"><button class="big go" id="tgTest">▶ Écouter</button><button class="big" id="mClose">Fermer</button></div>`;
+  const re=()=>{save();sndIcon();openSound()};
+  $('tgMus').onclick=()=>{toggleMute();re()};
+  $('tgVox').onclick=()=>{S.novoice=!S.novoice;if(!S.novoice&&!ok)S.novoice=false;re();if(!S.novoice)say('Coucou ! Je te parle !')};
+  $('tgCap').onclick=()=>{S.capAlways=!S.capAlways;re()};
+  if(ok)$('voiceSel2').onchange=e=>{S.voice=e.target.value;save();say('Bonjour ! Voici ma voix.')};
+  $('tgTest').onclick=()=>say(`Bonjour ${S.name||''} ! Je suis la voix d’AlphaWorld.`);
+  $('mClose').onclick=closeModal;keyH=e=>{if(e.key==='Escape')closeModal()}}
 function openMap(){openModal();$('mapBtn').classList.remove('new');
   const cards=Object.values(WORLDS).map((w,k)=>{const op=worldOpen(w.id),pr=worldProg(w.id),here=w.id===WID,done=S.wdone&&S.wdone[w.id],prev=Object.values(WORLDS)[k-1];
     return `<button class="wcard ${op?'':'lock'} ${here?'here':''}" data-w="${w.id}" ${op?'':'disabled'} style="--wc1:${w.col.split(',')[0]};--wc2:${w.col.split(',')[1]}"><span class="wci">${op?w.ic:'🔒'}</span><span class="wct"><b>${w.name}</b><small>${!op?`Termine d’abord ${prev.short}`:here?`📍 Tu es ici · ${pr.n} / ${pr.tot} cristaux`:`${pr.n} / ${pr.tot} cristaux`}${done?' · ✅':''}</small></span>${op&&!here?'<span class="wgo">Y aller ➜</span>':''}</button>`}).join('');
