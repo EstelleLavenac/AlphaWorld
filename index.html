@@ -863,6 +863,7 @@ $('lvl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 $('name').addEventListener('input',()=>{$('play-btn').disabled=!$('name').value.trim()});
 $('name').addEventListener('keydown',e=>{if(e.key==='Enter'&&$('name').value.trim())$('play-btn').click()});
 const reset=()=>{S.px=W.spawn[0];S.pz=W.spawn[1];S.done=[];S.stars=[];S.coins=[];S.talked=[];S.mis={};S.mot={w:null,got:[]};S.son={n:0};if(R){partyOn=false;dispose3D()}save()};
+$('setup').addEventListener('pointerdown',()=>{if(!curMus&&$('setup').style.display!=='none'){unlockAudio();playMusic('create')}},true);
 $('setup').addEventListener('pointerdown',e=>{const b=e.target.closest('button,.opt,[data-k],[data-v]');if(!b)return;if(b.id==='play-btn'||b.id==='dice')sfx('chime',1,.5);else sfx('pop',.92+Math.random()*.22,.6)},true);
 $('play-btn').onclick=()=>{
   S.name=$('name').value.trim().slice(0,16);const cont=hasProgress();if(!cont)reset();save();
@@ -884,7 +885,7 @@ function playMusic(k){
   const a=AUD[k]||(AUD[k]=Object.assign(new Audio(MUS[k]),{loop:true,preload:'auto'}));
   a.volume=VOL[k]*(modalOpen?.35:1);a.play().catch(()=>{});
 }
-function unlockAudio(){Object.keys(MUS).forEach(k=>{if(AUD[k])return;const a=AUD[k]=Object.assign(new Audio(MUS[k]),{loop:true,preload:'auto'});if(k==='home')return;a.muted=true;a.play().then(()=>{a.pause();a.currentTime=0;a.muted=false}).catch(()=>{a.muted=false})})}
+function unlockAudio(){Object.keys(MUS).forEach(k=>{if(AUD[k])return;const a=AUD[k]=Object.assign(new Audio(MUS[k]),{loop:true,preload:'auto'});if(k==='create')return;a.muted=true;a.play().then(()=>{if(curMus===k){a.muted=false;return}a.pause();a.currentTime=0;a.muted=false}).catch(()=>{a.muted=false})})}
 function duck(on){const a=AUD[curMus];if(a&&!S.mute)a.volume=VOL[curMus]*(on?.35:1)}
 function toggleMute(){S.mute=!S.mute;save();document.querySelectorAll('.mute:not(#mute2)').forEach(b=>b.textContent=S.mute?'🔇':'🔊');if(typeof sndIcon==='function')sndIcon();if(S.mute)Object.values(AUD).forEach(a=>a.pause());else playMusic(curMus)}
 const startMusic=()=>playMusic('party'),stopMusic=()=>playMusic(running?worldMus():null);
