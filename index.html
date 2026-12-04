@@ -402,7 +402,7 @@ body::after{content:"";position:fixed;inset:0;background-image:var(--noise);opac
   <div class="dock" id="dock">
     <div class="dk-me"><div class="dk-pic" id="dkPic"><img id="dkImg" alt="" draggable="false"></div>
       <div class="dk-txt"><b id="dkName">Mon Lettrin</b><small id="dkWorld">La Vallée des Sons</small>
-        <span class="dk-st"><span class="dk-cr">💎 <span id="crN">0/7</span></span><span class="cdot"></span><span id="coins">0</span><span class="dk-star">★</span><span id="starsN">0</span></span></div></div>
+        <span class="dk-st"><span class="dk-cr">💎 <span id="crN">0/7</span></span><span class="dk-cr">🎯 <span id="msN">0/4</span></span><span class="cdot"></span><span id="coins">0</span><span class="dk-star">★</span><span id="starsN">0</span></span></div></div>
     <div class="dk-btns">
       <button class="dk-b" id="bookBtn" aria-label="Mon carnet de progrès">📊</button>
       <button class="dk-b" id="mapBtn" aria-label="Carte des mondes">🗺️</button>
@@ -800,12 +800,18 @@ function progGoal(p){const c=[];
 /* --- zones terminées : récompense + nouvelle zone --- */
 function checkZones(){if(modalOpen||chal)return;stInit();
   for(let k=0;k<ZONES.length;k++){const z=ZONES[k];if(!zoneDone(k)||S.won.includes(z.rw))continue;
-    S.won.push(z.rw);save();const r=REW[z.rw],nx=ZONES[k+1];
+    S.won.push(z.rw);save();const r=REW[z.rw],last=allDone(),nx=last?null:ZONES[k+1];
     tone([523,659,784,1046,784,1046],.11);openModal();
     panel.innerHTML=`<div class="mis"><div class="misic big">${r.ic}</div><h2>Tu as terminé ${z.n} !</h2><p>Tu gagnes un trésor : <b>${r.n}</b> !</p>${nx&&W.allOpen?'':nx?`<p class="unl">🔓 Une nouvelle zone s’ouvre : <b>${nx.N}</b> ${nx.ic}</p>`:`<p class="unl">🎉 ${W.txt.fin}</p>`}</div><div class="sbtns"><button class="big go" id="wear">${r.ic} Je le mets !</button><button class="big" id="later">Plus tard</button></div>`;
     say(`Bravo ! Tu as terminé ${z.n} ! Tu gagnes un trésor : ${r.n} ! `+(nx?(W.allOpen?'':`Une nouvelle zone s'ouvre : ${nx.n} !`):W.txt.fin));
-    const fin=()=>{closeModal();if(nx)openCurtains(k+1);setTimeout(checkZones,600)};
-    $('wear').onclick=()=>{wearItem(z.rw,true);fin()};$('later').onclick=fin;keyH=e=>{if(e.key==='Enter')$('wear').click()};return}}
+    const fin=()=>{closeModal();if(nx)openCurtains(k+1);if(last)setTimeout(goFete,500);else setTimeout(checkZones,600)};
+    $('wear').onclick=()=>{wearItem(z.rw,true);fin()};$('later').onclick=fin;keyH=e=>{if(e.key==='Enter')$('wear').click()};return}
+  /* tous les cristaux brillent mais il reste des missions : on le dit clairement */
+  if(!S.mis._c&&ST.every((s_,i)=>S.done[i])&&!allDone()){S.mis._c=true;save();const left=ZONES.filter(z=>!S.mis[z.m]);openModal();
+    panel.innerHTML=`<div class="mis"><div class="misic big">💎</div><h2>Tous les cristaux brillent !</h2><p>Pour terminer ${W.short}, il te reste ${left.length>1?'ces missions':'cette mission'} :</p><div class="bmis">${left.map(z=>`<span class="bmi">${MIS[z.m].ic} ${MIS[z.m].n} · ${z.N}</span>`).join('')}</div><p>Suis la flèche jaune !</p></div><div class="sbtns"><button class="big go" id="mOk">C’est parti !</button></div>`;
+    say(`Bravo, tous les cristaux brillent ! Pour terminer, il te reste ${left.length} mission${left.length>1?'s':''}. Suis la flèche jaune !`);$('mOk').onclick=closeModal;keyH=e=>{if(e.key==='Enter')closeModal()}}}
+/* Monde terminé : on rejoint directement la fête */
+function goFete(){if(!R||partyOn||chal||!allDone())return;if(modalOpen)closeModal();fadeTo(()=>{const x=W.pc[0],z=W.pc[1]+(WID==='vallee'?8.5:6);R.pos.set(x,0,z);R.target=null;R.camYaw=0;R.cam.set(x,groundH(x,z)+7,z+12);startParty(true)})}
 function wearItem(id,on){const Lk=look();let w=(Lk.wear||[]).filter(x=>x!==id);if(on){const sl=REW[id].slot;w=w.filter(x=>REW[x].slot!==sl);w.push(id)}Lk.wear=w;S.look=Lk;save();if(R)setHero3D();if($('setup').style.display==='flex')drawLook()}
 /* --- carnet de progrès --- */
 function openBook(){openModal();stInit();const lvl=S.lvl==='ce1'?'ce1':'cp';
@@ -1157,7 +1163,7 @@ function refreshWorld(){
   R.hero.material.map=null;R.scene.remove(R.hero);R.hero=sprite(heroURL(),2.1);R.scene.add(R.hero);
   {let x=S.px??W.spawn[0],z=S.pz??W.spawn[1];if(W.block(x,z)||wallHit(x,z)>=0||!zoneOpen(zoneIdx(x,z))){x=W.spawn[0];z=W.spawn[1]}R.pos.set(x,0,z)}
   stInit();try{prog3D();progVis()}catch(e){console.warn('progression',e)}R.y=0;R.vy=0;R.target=null;
-  R.cam.set(R.pos.x,groundH(R.pos.x,R.pos.z)+7,R.pos.z+12);if(WID==='vallee'&&allDone()){S.wdone=S.wdone||{};S.wdone.vallee=true}
+  R.cam.set(R.pos.x,groundH(R.pos.x,R.pos.z)+7,R.pos.z+12);if(allDone()&&!(S.wdone&&S.wdone[WID])&&!demo)setTimeout(goFete,1500);
 }
 
 /* Commandes : joystick, toucher pour aller, clavier, saut */
@@ -1205,7 +1211,7 @@ function enter(){
   refreshWorld();hud();
   if(!running){running=true;lt=performance.now();requestAnimationFrame(loop3D)}
 }
-function hud(){const nd=ST.filter((s,i)=>S.done[i]).length;$('crN').textContent=`${nd}/${ST.length}`;$('dkPic').style.setProperty('--p',(nd/ST.length*360)+'deg');$('dkImg').src=heroURL();$('dkName').textContent=S.name||NAMES[S.letter]||'Mon Lettrin';$('dkWorld').textContent=W.name;$('coins').textContent=S.coins.length;$('starsN').textContent=S.stars.reduce((a,b)=>a+(b||0),0)}
+function hud(){const nd=ST.filter((s,i)=>S.done[i]).length;$('crN').textContent=`${nd}/${ST.length}`;$('msN').textContent=`${ZONES.filter(z=>S.mis[z.m]===true).length}/${ZONES.length}`;$('dkPic').style.setProperty('--p',(nd/ST.length*360)+'deg');$('dkImg').src=heroURL();$('dkName').textContent=S.name||NAMES[S.letter]||'Mon Lettrin';$('dkWorld').textContent=W.name;$('coins').textContent=S.coins.length;$('starsN').textContent=S.stars.reduce((a,b)=>a+(b||0),0)}
 function loop3D(t){
   if(!running)return;
   const dt=Math.min(.05,(t-lt)/1000||0);lt=t;const T=THREE,p=R.pos,time=t/1000;
