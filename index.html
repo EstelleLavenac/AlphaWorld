@@ -256,7 +256,7 @@ body::after{content:"";position:fixed;inset:0;background-image:var(--noise);opac
 #setup::after{display:none}
 .cas{position:relative;z-index:1;width:100%;flex:1;min-height:0;height:100%;display:grid;grid-template-columns:104px 1fr minmax(320px,400px);grid-template-rows:auto 1fr auto;grid-template-areas:"top top top" "rail stage panel" "bottom bottom bottom"}
 .cas-top{grid-area:top;display:flex;align-items:center;gap:14px;padding:14px 18px}
-.cas-top h2{margin:0;font-size:clamp(22px,3.4vw,30px);font-weight:900;color:#2b4a72;letter-spacing:-.02em;flex:1}
+.t-sm{display:none}.cas-top h2{margin:0;font-size:clamp(22px,3.4vw,30px);font-weight:900;color:#2b4a72;letter-spacing:-.02em;flex:1}
 .cas-dice.sel{background:#2f86e0}.cas-dice{width:58px;height:58px;border-radius:50%;background:#fff;font-size:28px;box-shadow:0 6px 16px rgba(43,74,114,.18)}
 .cas-rail{grid-area:rail;display:flex;flex-direction:column;gap:10px;padding:6px 0 6px 18px;overflow-y:auto}
 .cas-rail button{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;padding:0;color:#4a6b95;font:900 12.5px Nunito,system-ui,sans-serif}
@@ -303,9 +303,12 @@ body::after{content:"";position:fixed;inset:0;background-image:var(--noise);opac
   .cas-panel{margin:6px 14px 0;overflow:visible}
   .cas-top h2{font-size:clamp(18px,5.6vw,24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .cas-top .round,.cas-top .cas-dice{width:46px;height:46px;flex:none}
+  .cas-top #back{width:46px}
   #setup::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(96px + env(safe-area-inset-bottom));background:linear-gradient(rgba(226,235,246,0),rgba(226,235,246,.96) 55%);pointer-events:none;z-index:5}
 }
 @media (orientation:portrait) and (max-width:460px){
+  .t-lg{display:none}.t-sm{display:inline!important}
+  .cas-go{box-shadow:0 0 0 8px rgba(226,235,246,.92),0 10px 24px rgba(47,174,90,.35)}
   .cas-rail{justify-content:space-between;gap:4px;padding:6px 12px;overflow-x:visible}
   .cas-rail button{flex:1 1 0;min-width:0}
   .cas-rail i{width:44px;height:44px;font-size:20px;margin:0 auto}
@@ -380,7 +383,7 @@ body::after{content:"";position:fixed;inset:0;background-image:var(--noise);opac
 
 <section id="setup">
   <div class="cas">
-    <header class="cas-top"><button class="round" id="back" aria-label="Retour">←</button><h2>Crée ton personnage</h2><button class="cas-dice" id="optsBtn" aria-label="Réglages">⚙️</button><button class="cas-dice" id="dice" aria-label="Personnage au hasard">🎲</button></header>
+    <header class="cas-top"><button class="round" id="back" aria-label="Retour">←</button><h2><span class="t-lg">Crée ton personnage</span><span class="t-sm">Ton personnage</span></h2><button class="cas-dice" id="optsBtn" aria-label="Réglages">⚙️</button><button class="cas-dice" id="dice" aria-label="Personnage au hasard">🎲</button></header>
     <nav class="cas-rail" id="ltabs" aria-label="Catégories">
       <button data-t="letter" class="sel"><i>🔤</i><span>Lettre</span></button>
       <button data-t="body"><i>🎨</i><span>Couleur</span></button>
