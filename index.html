@@ -1145,7 +1145,7 @@ function quiz3D(i){
   const st=ST[i],T=THREE,[sx,sz]=st.p,N=3,ce1=S.lvl==='ce1',isCalc=st.t==='calcul';
   const C={i,objs:[],opts:[],q:0,err:0,lock:false,sel:1,anim:[],faceCam:true};chal=C;
   const add=o=>{R.scene.add(o);C.objs.push(o);return o};
-  const H={x:sx,z:sz+7.4};R.pos.set(H.x,0,H.z);R.hero.position.set(H.x,0,H.z);R.hb.position.set(H.x,.06,H.z);R.hero.scale.x=Math.abs(R.hero.scale.x);
+  const H={x:sx,z:sz+(innerWidth<innerHeight?5.6:7.4)};R.pos.set(H.x,0,H.z);R.hero.position.set(H.x,0,H.z);R.hb.position.set(H.x,.06,H.z);R.hero.scale.x=Math.abs(R.hero.scale.x);
   chudShow(st.t,'');setCtl('say');
   R.tops.forEach(t=>{if(t.z>sz-4&&t.z<sz+22&&Math.abs(t.x-sx)<10.5){t.m.opacity=.18;t.m.depthWrite=false;t.hid=true}});
   R.coins.forEach(c=>{if(Math.hypot(c.x-sx,c.z-sz-6)<9){c.m.visible=false;c.hid=true}});
@@ -1162,7 +1162,7 @@ function quiz3D(i){
       const Q=genLecture(S.lvl,C.q+(C.off??(C.off=ri(0,5))));C.Q=Q;
       if(Q.top.pic){const pic=qadd(picSprite(Q.top.pic));pic.position.set(sx,4.1,sz-1.2);C.pic=pic}
       else if(Q.top.long){const bd=qadd(boardSprite(Q.top.text));bd.position.set(sx,4.6,sz-1.2);C.pic=null}
-      else{const tx=qadd(textSprite(Q.top.text,{bg:'#ffffff',size:150,w:768,h:256,scale:4.6}));tx.position.set(sx,4.4,sz-1.2);C.pic=null}
+      else{const tx=qadd(textSprite(Q.top.text,{bg:'#ffffff',size:128,w:1024,h:256,scale:5.6}));tx.position.set(sx,4.4,sz-1.2);C.pic=null}
       Q.opts.forEach((o,k)=>{const x=sx+xs[k],z=sz+2.6;let spr;
         if(o.pic){spr=picSprite(o.pic);spr.scale.set(1.9,1.9,1);spr.center.set(.5,0);spr.position.set(x,.45,z)}
         else{const L_=o.label.length,sz2=L_>9?78:L_>6?100:130;spr=textSprite(o.label,{bg:'#ffffff',size:sz2,w:640,h:256,scale:L_>9?3.1:2.6});spr.center.set(.5,0);spr.position.set(x,.5,z)}
@@ -1171,7 +1171,7 @@ function quiz3D(i){
       chudShow('lecture',Q.title);speakQ=()=>say(Q.speak);
     }else{
       const Q=genCalcul(S.lvl,!!st.minus,C.q+(C.off??(C.off=ri(0,3))));C.Q=Q;C.r=Q.r;C.phr=Q.phr;
-      const eq=qadd(textSprite(Q.eq,{bg:'#ffffff',size:Q.eq.length>12?96:130,w:Q.eq.length>12?1024:512,h:256,scale:Q.eq.length>12?6:4}));eq.position.set(sx,Q.balls?6.4:5,sz-1.5);
+      const lg=Q.eq.length>14,eq=qadd(textSprite(Q.eq,{bg:'#ffffff',size:lg?96:124,w:1024,h:256,scale:lg?6.4:5.6}));eq.position.set(sx,Q.balls?6.4:5,sz-1.5);
       if(Q.balls){const {a,b,minus}=Q.balls;
         const ballG=new T.SphereGeometry(.28,14,10),mA=R.M('#f05d5e',{flatShading:false,emissive:0x5a1010,emissiveIntensity:.2}),mB=R.M('#3fc1c9',{flatShading:false,emissive:0x0c4a4e,emissiveIntensity:.2}),mX=R.M('#c7ccd6',{flatShading:false,transparent:true,opacity:.35});
         const list=minus?Array.from({length:a},(_,k)=>k>=a-b?mX:mB):[...Array(a).fill(mA),null,...Array(b).fill(mB)];
@@ -1215,7 +1215,7 @@ function quiz3D(i){
     if(C.pic)C.pic.position.y=4.1+Math.sin(time*1.6)*.15;
     (C.qobjs||[]).forEach(o=>{if(o.userData.by!==undefined)o.position.y=o.userData.by+Math.sin(time*2+o.userData.ph)*.12});
     R.crys[i].c.rotation.y+=dt*.8;
-    const port=innerWidth<innerHeight;R.cam.lerp(new T.Vector3(sx,port?8:7,sz+(port?17:15)),1-Math.pow(.02,dt));R.camera.position.copy(R.cam);R.camera.lookAt(sx,isCalc?2.8:2.1,sz+1);
+    const port=innerWidth<innerHeight;R.cam.lerp(new T.Vector3(sx,port?6.8:7,sz+(port?20.5:15)),1-Math.pow(.02,dt));R.camera.position.copy(R.cam);R.camera.lookAt(sx,port?2.3:(isCalc?2.8:2.1),sz+1);
     R.sun.position.set(sx+30,46,sz+22);R.sun.target.position.set(sx,0,sz);R.sun.target.updateMatrixWorld();
   };
   C.cleanup=()=>{clearQ();C.objs.forEach(o=>R.scene.remove(o));R.crys[i].lab.visible=true;
