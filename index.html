@@ -279,14 +279,28 @@ body::after{content:"";position:fixed;inset:0;background-image:var(--noise);opac
 .cas-go:disabled{opacity:.45;pointer-events:none}
 .cas-rail{scrollbar-width:none}.cas-rail::-webkit-scrollbar{display:none}.cas-panel{scrollbar-width:thin}
 @media (max-height:640px) and (orientation:landscape){.cas-rail{gap:8px;justify-content:center}.cas-rail i{width:48px;height:48px;font-size:22px}.cas-rail span{display:none}.cas-top{padding:8px 18px}.cas-bottom{padding:6px 18px 10px}.cas-go{min-height:58px}}
-@media (max-width:860px),(orientation:portrait){
-  #setup{overflow-y:auto}
-  .cas{height:auto;min-height:100%;grid-template-columns:1fr;grid-template-rows:auto 40vh auto auto auto;grid-template-areas:"top" "stage" "rail" "panel" "bottom"}
+@media (orientation:portrait),(max-width:620px){
+  #setup{display:block;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .cas{height:auto;flex:none;min-height:100%;grid-template-columns:1fr;grid-template-rows:auto auto 38vh auto auto;grid-template-areas:"top" "bottom" "stage" "rail" "panel";padding-bottom:96px}
+  .cas-top{padding:12px 14px 4px}
+  .cas-bottom{position:static;flex-wrap:nowrap;align-items:flex-end;padding:4px 14px 0;background:none;gap:10px}
+  .cas-namebox{flex:1 1 auto;min-width:0}.cas-bottom #name{width:100%;min-width:0}.cas-bottom .seg.seg-s{flex:none}.cas-bottom .seg button{padding:0 12px}
+  .cas-go{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:6;min-height:62px;font-size:21px}
   .cas-rail{flex-direction:row;padding:6px 14px;overflow-x:auto;gap:8px}
   .cas-rail i{width:54px;height:54px;font-size:24px}
   .cas-panel{margin:6px 14px 0;overflow:visible}
-  .cas-bottom{position:sticky;bottom:0;flex-wrap:wrap;background:linear-gradient(180deg,rgba(238,245,252,0),#eef5fc 30%);padding-top:20px}
-  .cas-namebox{flex:1 1 200px}.cas-go{min-height:62px;font-size:21px}
+}
+@media (orientation:landscape) and (max-height:520px) and (min-width:621px){
+  .cas{grid-template-columns:62px 1fr minmax(250px,330px);grid-template-rows:auto 1fr;grid-template-areas:"top top top" "rail stage panel"}
+  .cas-top{padding:6px 12px;gap:10px}.cas-top h2{font-size:20px}.cas-top .round{width:44px;height:44px}.cas-dice{width:44px;height:44px;font-size:21px}
+  .cas-rail{padding:2px 0 2px 10px;gap:5px;justify-content:flex-start}.cas-rail i{width:42px;height:42px;font-size:20px}.cas-rail span{display:none}
+  .cas-stage .mebig{bottom:62px}.cas-hint{display:none}
+  .cas-bottom{grid-area:stage;align-self:end;z-index:3;padding:6px 8px;gap:8px;align-items:center}
+  .cas-namebox{flex:1 1 150px;max-width:220px}.cas-namebox .flabel{display:none}.cas-bottom #name{min-height:46px;font-size:16px;padding:8px 12px}
+  .cas-bottom .seg.seg-s{align-self:center}.cas-bottom .seg button{min-height:40px;padding:0 10px}
+  .cas-go{min-height:50px;font-size:18px;padding:0 16px 0 6px;gap:6px}.cas-go b{width:38px;height:38px;font-size:20px}
+  .cas-panel{margin:0 10px 8px 0;padding:10px;gap:8px}.cas-panel h3{font-size:16px}
+  .cas-panel .abc{grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}.cas-panel .sw{width:40px;height:40px}.cas-panel .chip{min-height:42px;font-size:14px;flex-basis:110px}
 }
 </style>
 </head>
@@ -1053,6 +1067,9 @@ function textSprite(txt,{bg='#ffffff',fg='#17243a',size=150,w=512,h=256,scale=2.
   const t=cTex((g,W,H)=>{if(bg){g.fillStyle='rgba(23,36,58,.18)';rr(g,14,22,W-28,H-30,H*.3);g.fill();g.fillStyle=bg;rr(g,10,10,W-20,H-30,H*.3);g.fill()}
     g.fillStyle=fg;g.font=`900 ${size}px Nunito, Arial Black, sans-serif`;g.textAlign='center';g.textBaseline='middle';if(shadow&&!bg){g.shadowColor='rgba(23,36,58,.45)';g.shadowBlur=16;g.shadowOffsetY=6}g.fillText(txt,W/2,H/2-6)},w,h);
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));s.scale.set(scale,scale*h/w,1);return s}
+function boardSprite(txt,{maxW=22,size=64,scale=7.4}={}){const words=txt.split(' '),lines=[];let cur='';words.forEach(w=>{if((cur+' '+w).trim().length>maxW){lines.push(cur.trim());cur=w}else cur+=' '+w});if(cur.trim())lines.push(cur.trim());
+  const W=1024,LH=size*1.3,H=Math.round(lines.length*LH+70);const t=cTex((g)=>{g.fillStyle='rgba(23,36,58,.18)';rr(g,14,22,W-28,H-30,46);g.fill();g.fillStyle='#fff';rr(g,10,10,W-20,H-30,46);g.fill();g.fillStyle='#17243a';g.font=`900 ${size}px Nunito, Arial Black, sans-serif`;g.textAlign='center';g.textBaseline='middle';lines.forEach((l,k)=>g.fillText(l,W/2,30+LH*(k+.5)))},W,H);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));s.scale.set(scale,scale*H/W,1);return s}
 function picSprite(emoji){const t=cTex((g,W,H)=>{g.fillStyle='rgba(23,36,58,.2)';rr(g,22,30,W-44,H-44,60);g.fill();g.fillStyle='#fff';rr(g,16,16,W-32,H-40,60);g.fill();g.font='190px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(emoji,W/2,H/2-6)},320,320);
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));s.scale.set(2.6,2.6,1);return s}
 function fadeTo(cb){const f=$('fade');f.classList.add('on');setTimeout(()=>{cb();setTimeout(()=>f.classList.remove('on'),60)},380)}
@@ -1074,6 +1091,51 @@ function endChal(){
 }
 function chalWin(err){if(!chal||chal.won)return;chal.won=true;setTimeout(()=>{openModal();win(chal.i,err)},900)}
 
+/* ================= Banque de questions (CP / CE1, niveau relevé) ================= */
+const sayN=n=>n<=20?NUM[n]:String(n);
+const WB=[['chat','🐱'],['lune','🌙'],['vélo','🚲'],['moto','🏍️'],['tomate','🍅'],['robot','🤖'],['lapin','🐰'],['salade','🥗'],['pomme','🍎'],['banane','🍌'],['tortue','🐢'],['poule','🐔'],['mouton','🐑'],['bateau','⛵'],['gâteau','🎂'],['cadeau','🎁'],['fusée','🚀'],['orange','🍊'],['souris','🐭'],['cheval','🐴'],['poisson','🐟'],['citron','🍋'],['avion','✈️'],['fourmi','🐜'],['ballon','🎈'],['dragon','🐉'],['koala','🐨'],['carotte','🥕'],['étoile','⭐'],['soleil','☀️'],['nuage','☁️'],['camion','🚚'],['cerise','🍒'],['lion','🦁'],['vache','🐮'],['cochon','🐷'],['fraise','🍓'],['kiwi','🥝'],['tulipe','🌷'],['pirate','🏴‍☠️'],['sapin','🎄'],['valise','🧳'],['domino','🁣'],['radis','🌱']].filter(w=>w[0]!=='domino'&&w[0]!=='radis');
+const SYL=[['banane','ba','🍌'],['tomate','to','🍅'],['lapin','la','🐰'],['moto','mo','🏍️'],['robot','ro','🤖'],['salade','sa','🥗'],['vélo','vé','🚲'],['fusée','fu','🚀'],['cadeau','ca','🎁'],['bateau','ba','⛵'],['pirate','pi','🏴‍☠️'],['kiwi','ki','🥝'],['tulipe','tu','🌷'],['camion','ca','🚚'],['citron','ci','🍋'],['valise','va','🧳'],['sapin','sa','🎄'],['koala','ko','🐨'],['domino','do','🎲'],['ananas','a','🍍'],['lune','lu','🌙'],['mouton','mou','🐑'],['souris','sou','🐭'],['poule','pou','🐔'],['cheval','che','🐴'],['château','châ','🏰'],['poisson','poi','🐟']];
+const SOUNDS=[['poule','ou','🐔'],['souris','ou','🐭'],['loup','ou','🐺'],['ballon','on','🎈'],['camion','on','🚚'],['dragon','on','🐉'],['cochon','on','🐷'],['orange','an','🍊'],['éléphant','an','🐘'],['poisson','oi','🐟'],['étoile','oi','⭐'],['oiseau','oi','🐦'],['chat','ch','🐱'],['vache','ch','🐮'],['lapin','in','🐰'],['sapin','in','🎄'],['bateau','eau','⛵'],['gâteau','eau','🎂'],['cadeau','eau','🎁'],['fraise','ai','🍓'],['soleil','eil','☀️'],['abeille','eil','🐝'],['montagne','gn','⛰️'],['champignon','gn','🍄']];
+const SOUND_SET=['ou','on','an','oi','ch','in','eau','ai','eil','gn','au','eu'];
+const SPELL2=[['papillon','🦋',['papiyon','papilon']],['grenouille','🐸',['grenouye','greneuille']],['escargot','🐌',['escargo','éscargot']],['pingouin','🐧',['pingoin','pingouain']],['parapluie','☂️',['parapluit','paraplui']],['tracteur','🚜',['trakteur','tracteure']],['crocodile','🐊',['crocodil','krocodile']],['chaussette','🧦',['chosette','chaussete']],['château','🏰',['chato','châtaux']],['fromage','🧀',['fromaje','frommage']],['carotte','🥕',['carote','karotte']],['abeille','🐝',['abeye','abeil']],['champignon','🍄',['chanpignon','champinion']],['écureuil','🐿️',['écureil','écureuille']],['hérisson','🦔',['érisson','hérison']],['girafe','🦒',['jirafe','giraffe']],['dauphin','🐬',['dofin','dauphain']],['citrouille','🎃',['citrouye','sitrouille']]];
+const GRAM=[['Les chats ___ sur le lit.',['dorment','dort','dormons']],['Tu ___ un gâteau.',['manges','mangent','mangez']],['Nous ___ au parc.',['allons','allez','vont']],['Le chien ___ dans le jardin.',['court','courent','courons']],['Mon frère ___ très grand.',['est','et','es']],['Je vais ___ la plage.',['à','a','as']],['Léa ___ un vélo rouge.',['a','à','as']],['Il y a un chat ___ un chien.',['et','est','es']],['Les fleurs sont ___.',['jolies','joli','jolis']],['J’ai deux ___.',['chats','chat','chate']],['Elles ___ contentes.',['sont','son','sons']],['C’est ___ ballon.',['son','sont','sons']],['Vous ___ du piano.',['jouez','jouons','jouent']],['___ oiseaux chantent.',['Les','Le','La']],['Il mange ___ pomme.',['une','un','des']],['Hier, nous ___ à la mer.',['étions','sommes','serons']],['Demain, je ___ mon ami.',['verrai','vois','voyais']]];
+const COMPR=[['Tom a un chien noir. Il s’appelle Rex.','De quelle couleur est le chien ?',['noir','blanc','roux']],['Zoé met son bonnet car il fait froid.','Pourquoi Zoé met-elle son bonnet ?',['il fait froid','il pleut','il fait chaud']],['Le chat de Léo dort sous la table.','Où dort le chat ?',['sous la table','sur le lit','au jardin']],['Ce matin, Sami a mangé trois croissants.','Combien de croissants ?',['trois','deux','cinq']],['La fusée décolle et part vers la Lune.','Où va la fusée ?',['vers la Lune','vers la mer','vers l’école']],['Mamie arrose les tomates du jardin.','Que fait Mamie ?',['elle arrose','elle mange','elle dort']],['Le lapin saute dans le pré, puis il mange une carotte.','Que mange le lapin ?',['une carotte','une pomme','une salade']],['Il pleut, alors Nina prend son parapluie.','Que prend Nina ?',['son parapluie','son vélo','son ballon']],['Paul range ses jouets avant d’aller au lit.','Que fait Paul avant de dormir ?',['il range','il joue','il chante']],['Au zoo, Inès a vu une girafe et deux lions.','Combien de lions ?',['deux','un','trois']]];
+function misspell(w){const out=new Set(),R_=[[/mm/,'m'],[/tt/,'t'],[/ss/,'s'],[/ll/,'l'],[/eau/,'o'],[/au/,'o'],[/on/,'no'],[/ou/,'uo'],[/an/,'en'],[/en/,'an'],[/é/,'e'],[/b/,'d'],[/d/,'b'],[/p/,'q'],[/m/,'n'],[/n/,'m'],[/e$/,''],[/([^e])$/,'$1e'],[/s$/,'']];
+  shuffle(R_).forEach(([re,rp])=>{const v=w.replace(re,rp);if(v!==w&&v.length>1)out.add(v)});return [...out]}
+function genLecture(lvl,k){
+  const types=lvl==='ce1'?['gram','compr','spell2']:['read','syll','sound','spell'];const ty=types[k%types.length];
+  if(ty==='read'){const ws=shuffle(WB).slice(0,3),w=ws[0];return{title:'Lis le mot : quelle image va avec ?',speak:'Lis le mot, puis trouve la bonne image.',top:{text:w[0]},opts:ws.map(x=>({pic:x[1],ok:x===w})),okSay:`Oui ! C’est écrit : ${w[0]}.`,reveal:`<b>${w[0]}</b> ${w[1]}`,badSay:'Essaie encore ! Lis bien chaque son.'}}
+  if(ty==='syll'){const s=rnd(SYL),cons=s[1].replace(/[aeiouyéèêâ]+$/,''),vows=['a','o','i','u','é','ou','an','on'],c2=['p','t','m','l','r','s','b','f'];
+    const set=new Set([s[1]]);let g=0;while(set.size<3&&g++<40){set.add(Math.random()<.5&&cons?cons+rnd(vows):rnd(c2)+s[1].slice(cons.length))}
+    return{title:'Quelle syllabe entends-tu au début du mot ?',speak:`Écoute bien : ${s[0]}. Quelle syllabe entends-tu au début ?`,top:{pic:s[2]},opts:shuffle([...set]).map(v=>({label:v,ok:v===s[1]})),okSay:`Oui ! ${s[0]} commence par ${s[1]}.`,reveal:`<b>${s[1]}</b>${s[0].slice(s[1].length)}`,badSay:`Essaie encore ! ${s[0]}.`,again:s[0]}}
+  if(ty==='sound'){const s=rnd(SOUNDS),others=shuffle(SOUND_SET.filter(x=>x!==s[1]&&!s[0].includes(x))).slice(0,2);
+    return{title:`Quel son entends-tu dans le mot ?`,speak:`Écoute : ${s[0]}. Quel son entends-tu dans ${s[0]} ?`,top:{pic:s[2]},opts:shuffle([s[1],...others]).map(v=>({label:v,ok:v===s[1]})),okSay:`Oui ! Dans ${s[0]}, on entend ${s[1]}.`,reveal:s[0].replace(s[1],`<b>${s[1]}</b>`),badSay:`Essaie encore ! ${s[0]}.`,again:s[0]}}
+  if(ty==='spell'){const w=rnd(WB.filter(x=>x[0].length>=4)),bad=shuffle(misspell(w[0])).slice(0,2);if(bad.length<2)return genLecture(lvl,k+1);
+    return{title:'Quel mot est bien écrit ?',speak:'Regarde l’image. Quel mot est bien écrit ?',top:{pic:w[1]},opts:shuffle([w[0],...bad]).map(v=>({label:v,ok:v===w[0]})),okSay:`Oui ! ${w[0]} s’écrit comme ça.`,reveal:`<b>${w[0]}</b>`,badSay:'Non, regarde bien toutes les lettres !'}}
+  if(ty==='spell2'){const s=rnd(SPELL2);return{title:'Quel mot est bien écrit ?',speak:'Regarde l’image. Quel mot est bien écrit ?',top:{pic:s[1]},opts:shuffle([s[0],...s[2]]).map(v=>({label:v,ok:v===s[0]})),okSay:`Oui ! ${s[0]} s’écrit comme ça.`,reveal:`<b>${s[0]}</b>`,badSay:'Non, regarde bien toutes les lettres !'}}
+  if(ty==='gram'){const g=rnd(GRAM),ok=g[1][0];return{title:'Complète la phrase avec le bon mot.',speak:`Lis la phrase. Quel mot faut-il mettre ?`,top:{text:g[0].replace('___','…'),long:true},opts:shuffle(g[1]).map(v=>({label:v,ok:v===ok})),okSay:`Oui ! ${g[0].replace('___',ok)}`,reveal:g[0].replace('___',`<b>${ok}</b>`),badSay:'Non, relis toute la phrase !'}}
+  if(ty==='compr'){const c=rnd(COMPR),ok=c[2][0];return{title:c[1],speak:`Lis l’histoire. ${c[1]}`,top:{text:c[0],long:true},opts:shuffle(c[2]).map(v=>({label:v,ok:v===ok})),okSay:`Oui ! ${ok}.`,reveal:`${c[0]}<br><b>${ok}</b>`,badSay:'Non, relis bien l’histoire !'}}
+}
+function genCalcul(lvl,minus,k){
+  const ce1=lvl==='ce1';let ty;
+  const T_=ce1?(minus?['sub2','sub1','miss','half']:['add2','add1','mult','miss']):(minus?['sub','sub','miss10','sub']:['add','dbl','miss10','tens']);ty=T_[k%T_.length];
+  let a,b,r,eq,phr,balls=null;
+  if(ty==='add'){a=ri(4,10);b=ri(3,10);r=a+b;eq=`${a} + ${b} = ?`;phr=`${sayN(a)} plus ${sayN(b)}`;balls={a,b}}
+  else if(ty==='sub'){a=ri(9,20);b=ri(2,Math.min(9,a-1));r=a-b;eq=`${a} − ${b} = ?`;phr=`${sayN(a)} moins ${sayN(b)}`;balls={a,b,minus:1}}
+  else if(ty==='dbl'){a=ri(3,10);r=2*a;eq=`Le double de ${a} = ?`;phr=`le double de ${sayN(a)}`;balls={a,b:a}}
+  else if(ty==='miss10'){a=ri(2,9);r=10-a;eq=`${a} + ? = 10`;phr=`${sayN(a)} plus combien font dix`}
+  else if(ty==='tens'){a=ri(1,6)*10;b=ri(1,3)*10;r=a+b;eq=`${a} + ${b} = ?`;phr=`${a} plus ${b}`}
+  else if(ty==='add1'){a=ri(12,58);b=ri(4,9);r=a+b;eq=`${a} + ${b} = ?`;phr=`${a} plus ${b}`}
+  else if(ty==='add2'){a=ri(2,5)*10+ri(0,4);b=ri(1,4)*10+ri(0,5);r=a+b;eq=`${a} + ${b} = ?`;phr=`${a} plus ${b}`}
+  else if(ty==='sub1'){a=ri(21,60);b=ri(3,9);r=a-b;eq=`${a} − ${b} = ?`;phr=`${a} moins ${b}`}
+  else if(ty==='sub2'){a=ri(5,9)*10+ri(5,9);b=ri(1,4)*10+ri(0,5);r=a-b;eq=`${a} − ${b} = ?`;phr=`${a} moins ${b}`}
+  else if(ty==='mult'){a=rnd([2,3,4,5,10]);b=ri(2,10);r=a*b;eq=`${b} × ${a} = ?`;phr=`${sayN(b)} fois ${sayN(a)}`}
+  else if(ty==='half'){r=ri(4,25);a=2*r;eq=`La moitié de ${a} = ?`;phr=`la moitié de ${a}`}
+  else if(ty==='miss'){r=ri(4,9);b=ri(2,6)*10;a=b-r;eq=`${a} + ? = ${b}`;phr=`${a} plus combien font ${b}`}
+  const set=new Set([r]),cand=shuffle([r+1,r-1,r+2,r-2,r+10,r-10,r+ri(3,5)]);for(const v of cand){if(set.size>=3)break;if(v>=0)set.add(v)}
+  return{eq,phr,r,balls,opts:shuffle([...set]),hint:balls?'Tu peux compter les billes.':'Prends ton temps, compte dans ta tête.'};
+}
+
 /* Lecture & calcul : sur place, au pied du cristal */
 function quiz3D(i){
   const st=ST[i],T=THREE,[sx,sz]=st.p,N=3,ce1=S.lvl==='ce1',isCalc=st.t==='calcul';
@@ -1093,31 +1155,30 @@ function quiz3D(i){
     clearQ();C.lock=false;C.sel=1;chudDots(C.q,N);
     const xs=innerWidth<innerHeight?[-2.7,0,2.7]:[-3.3,0,3.3];
     if(!isCalc){
-      let t;do{t=rnd(L)}while(t===C.last);C.last=t;const w=rnd(t.w);C.word=w;C.t=t;
-      const pic=qadd(picSprite(w[1]));pic.position.set(sx,4.1,sz-1.2);C.pic=pic;
-      let opts;if(ce1){const pool=shuffle(L.flatMap(o=>o.w).filter(x=>x[0]!==w[0]));opts=shuffle([w,pool[0],pool[1]])}else opts=shuffle([t,...shuffle(L.filter(o=>o!==t)).slice(0,2)]);
-      opts.forEach((o,k)=>{const x=sx+xs[k],z=sz+2.6;let spr;
-        if(ce1){spr=textSprite(o[0],{bg:'#ffffff',size:110,scale:2.6});spr.center.set(.5,0);spr.position.set(x,.5,z)}
-        else{const n=L.indexOf(o);spr=sprite(svgURL(charSVG(o,n)),1.9);spr.position.set(x,0,z)}
+      const Q=genLecture(S.lvl,C.q+(C.off??(C.off=ri(0,5))));C.Q=Q;
+      if(Q.top.pic){const pic=qadd(picSprite(Q.top.pic));pic.position.set(sx,4.1,sz-1.2);C.pic=pic}
+      else if(Q.top.long){const bd=qadd(boardSprite(Q.top.text));bd.position.set(sx,4.6,sz-1.2);C.pic=null}
+      else{const tx=qadd(textSprite(Q.top.text,{bg:'#ffffff',size:150,w:768,h:256,scale:4.6}));tx.position.set(sx,4.4,sz-1.2);C.pic=null}
+      Q.opts.forEach((o,k)=>{const x=sx+xs[k],z=sz+2.6;let spr;
+        if(o.pic){spr=picSprite(o.pic);spr.scale.set(1.9,1.9,1);spr.center.set(.5,0);spr.position.set(x,.45,z)}
+        else{const L_=o.label.length,sz2=L_>9?78:L_>6?100:130;spr=textSprite(o.label,{bg:'#ffffff',size:sz2,w:640,h:256,scale:L_>9?3.1:2.6});spr.center.set(.5,0);spr.position.set(x,.5,z)}
         qadd(spr);const pad=qadd(new T.Mesh(new T.CylinderGeometry(1,1.1,.2,24),R.M(TYPES.lecture.c,{flatShading:false})));pad.position.set(x,.1,z);pad.receiveShadow=true;
-        C.opts.push({spr,x,z,ok:ce1?o===w:o===t,o,base:spr.position.y})});
-      chudShow('lecture',ce1?'Lis les mots : lequel va avec l\'image ?':'Quel son entends-tu au début du mot ?');
-      speakQ=()=>say(ce1?'Regarde l\'image, puis lis les mots. Lequel va avec l\'image ?':`Écoute bien : ${w[0]}. Quel son entends-tu au début ?`);
+        C.opts.push({spr,x,z,ok:o.ok,o,base:spr.position.y})});
+      chudShow('lecture',Q.title);speakQ=()=>say(Q.speak);
     }else{
-      const max=ce1?20:10,minus=!!st.minus;let a,b,r;
-      if(minus){a=ri(ce1?6:3,max-(ce1?2:0));b=ri(1,Math.min(ce1?9:4,a-1));r=a-b}else{a=ri(1,ce1?12:6);b=ri(1,Math.min(ce1?8:4,max-a));r=a+b}
-      const set=new Set([r]);while(set.size<3){const v=r+ri(-3,3);if(v>=0&&v<=max)set.add(v)}const opts=shuffle([...set]);C.r=r;C.phr=`${NUM[a]} ${minus?'moins':'plus'} ${NUM[b]}`;
-      const eq=qadd(textSprite(`${a} ${minus?'−':'+'} ${b} = ?`,{bg:'#ffffff',size:130,scale:4}));eq.position.set(sx,6.4,sz-1.5);
-      const ballG=new T.SphereGeometry(.28,14,10),mA=R.M('#f05d5e',{flatShading:false,emissive:0x5a1010,emissiveIntensity:.2}),mB=R.M('#3fc1c9',{flatShading:false,emissive:0x0c4a4e,emissiveIntensity:.2}),mX=R.M('#c7ccd6',{flatShading:false,transparent:true,opacity:.35});
-      const list=minus?Array.from({length:a},(_,k)=>k>=a-b?mX:mB):[...Array(a).fill(mA),null,...Array(b).fill(mB)];
-      const cols=Math.min(10,list.length),w=(cols-1)*.7;
-      list.forEach((m,k)=>{const cx=sx-w/2+(k%cols)*.7,cy=4.6-Math.floor(k/cols)*.7;if(!m){const pl=qadd(textSprite('+',{bg:null,fg:'#17243a',size:200,scale:1.3,w:256,h:256}));pl.position.set(cx,cy,sz-.6);return}
-        const bm=qadd(new T.Mesh(ballG,m));bm.position.set(cx,cy,sz-.6);bm.userData.by=cy;bm.userData.ph=k*.4});
-      opts.forEach((v,k)=>{const x=sx+xs[k],z=sz+2.6;const stone=qadd(new T.Mesh(new T.CylinderGeometry(1,1.15,.55,10),R.M('#b9b4c8')));stone.position.set(x,.28,z);stone.castShadow=true;
+      const Q=genCalcul(S.lvl,!!st.minus,C.q+(C.off??(C.off=ri(0,3))));C.Q=Q;C.r=Q.r;C.phr=Q.phr;
+      const eq=qadd(textSprite(Q.eq,{bg:'#ffffff',size:Q.eq.length>12?96:130,w:Q.eq.length>12?1024:512,h:256,scale:Q.eq.length>12?6:4}));eq.position.set(sx,Q.balls?6.4:5,sz-1.5);
+      if(Q.balls){const {a,b,minus}=Q.balls;
+        const ballG=new T.SphereGeometry(.28,14,10),mA=R.M('#f05d5e',{flatShading:false,emissive:0x5a1010,emissiveIntensity:.2}),mB=R.M('#3fc1c9',{flatShading:false,emissive:0x0c4a4e,emissiveIntensity:.2}),mX=R.M('#c7ccd6',{flatShading:false,transparent:true,opacity:.35});
+        const list=minus?Array.from({length:a},(_,k)=>k>=a-b?mX:mB):[...Array(a).fill(mA),null,...Array(b).fill(mB)];
+        const cols=Math.min(10,list.length),w=(cols-1)*.7;
+        list.forEach((m,k)=>{const cx=sx-w/2+(k%cols)*.7,cy=4.6-Math.floor(k/cols)*.7;if(!m){const pl=qadd(textSprite('+',{bg:null,fg:'#17243a',size:200,scale:1.3,w:256,h:256}));pl.position.set(cx,cy,sz-.6);return}
+          const bm=qadd(new T.Mesh(ballG,m));bm.position.set(cx,cy,sz-.6);bm.userData.by=cy;bm.userData.ph=k*.4})}
+      Q.opts.forEach((v,k)=>{const x=sx+xs[k],z=sz+2.6;const stone=qadd(new T.Mesh(new T.CylinderGeometry(1,1.15,.55,10),R.M('#b9b4c8')));stone.position.set(x,.28,z);stone.castShadow=true;
         const lab=qadd(textSprite(String(v),{bg:'#ffffff',size:170,scale:1.5,w:256,h:256}));lab.center.set(.5,0);lab.position.set(x,.6,z);
-        C.opts.push({spr:lab,x,z,ok:v===r,v,base:.6})});
+        C.opts.push({spr:lab,x,z,ok:v===Q.r,v,base:.6})});
       chudShow('calcul','Combien ça fait ? Va sur la bonne pierre !');
-      speakQ=()=>say(`Combien font ${C.phr} ?`);
+      speakQ=()=>say(`Combien font ${Q.phr} ?`);
     }
     chudDots(C.q,N);setTimeout(speakQ,250);
   }
@@ -1128,11 +1189,11 @@ function quiz3D(i){
   }
   function judge(o){
     if(o.ok){good();toast(rnd(['Bravo !','Super !','Oui !']));o.jump=0;
-      if(!isCalc){const w=C.word[0],k=C.t.k;$('chQ').innerHTML=`<span class="chword"><b>${w.slice(0,k.length)}</b>${w.slice(k.length)}</span>`;say(S.lvl==='ce1'?`Oui ! C'est écrit : ${w}.`:`Oui ! ${w} commence par ${C.t.s}.`)}
-      else{$('chQ').innerHTML=`<span class="chword">${C.phr.replace(/^./,c=>c.toUpperCase())} = <b>${C.r}</b></span>`;say(`Oui ! ${C.phr} font ${NUM[C.r]}.`)}
+      if(!isCalc){$('chQ').innerHTML=`<span class="chword">${C.Q.reveal}</span>`;say(C.Q.okSay)}
+      else{$('chQ').innerHTML=`<span class="chword">${C.Q.eq.replace('?',`<b>${C.r}</b>`)}</span>`;say(`Oui ! ${C.phr} : ${sayN(C.r)}.`)}
       R.crys[i].c.material.emissive.setHex(0x3fc1c9);R.crys[i].c.material.emissiveIntensity=1.2;
       setTimeout(()=>{R.crys[i].c.material.emissiveIntensity=0;C.q++;if(C.q<N){C.back={from:{x:R.pos.x,z:R.pos.z},to:H,t:0};ask()}else{chudDots(N,N);chalWin(C.err)}},2500);
-    }else{C.err++;bad();o.shake=0;o.spr.material.opacity=.35;o.dead=true;say(isCalc?'Essaie encore ! Tu peux compter les billes.':(S.lvl==='ce1'?`Non, ici c'est écrit ${o.o[0]}. Essaie encore !`:`Essaie encore ! ${C.word[0]}.`));
+    }else{C.err++;bad();o.shake=0;o.spr.material.opacity=.35;o.dead=true;say(isCalc?'Essaie encore ! '+C.Q.hint:C.Q.badSay);
       C.back={from:{x:R.pos.x,z:R.pos.z},to:H,t:0};setTimeout(()=>{C.lock=false},700)}
   }
   C.key=e=>{if(e.key==='ArrowLeft'){let k=C.sel;do{k=(k+2)%3}while(C.opts[k]&&C.opts[k].dead&&k!==C.sel);C.sel=k}if(e.key==='ArrowRight'){let k=C.sel;do{k=(k+1)%3}while(C.opts[k]&&C.opts[k].dead&&k!==C.sel);C.sel=k}if(e.key==='Enter'||e.key===' '||e.key==='ArrowUp')choose(C.sel)};
@@ -1326,39 +1387,31 @@ function win(i,err){
 }
 
 function lecture(i){
-  const st=ST[i],N=3;let q=0,err=0,last=null;
+  const st=ST[i],N=3,off=ri(0,5);let q=0,err=0;
   const ask=()=>{
-    let t;do{t=rnd(L)}while(t===last);last=t;const w=rnd(t.w),ce1=S.lvl==='ce1';
-    let opts,ques;
-    if(ce1){const pool=shuffle(L.flatMap(o=>o.w).filter(x=>x[0]!==w[0]));opts=shuffle([w,pool[0],pool[1]]);ques='Lis les mots : lequel va avec l\'image ?'}
-    else{opts=shuffle([t,...shuffle(L.filter(o=>o!==t)).slice(0,2)]);ques='Quel son entends-tu au début ?'}
-    panel.innerHTML=head(st,q,N)+`<div class="card"><div class="pic">${w[1]}</div>${ce1?'':`<div><div class="word hide" id="wd"></div><button class="say" id="again"><i>▶</i>Réécouter</button></div>`}</div><p class="q">${ques}</p><div class="choices" id="ch">${ce1?opts.map((o,k)=>`<button class="wopt" data-k="${k}">${o[0]}</button>`).join(''):opts.map((o,k)=>{const n=L.indexOf(o);return `<button class="opt" data-k="${k}" aria-label="${o.s}"><div class="ch">${charSVG(o,n)}</div></button>`}).join('')}</div>`;
-    if(!ce1){$('again').onclick=()=>say(`${w[0]}. ${w[0]}.`,.7);setTimeout(()=>say(`Écoute bien : ${w[0]}. Quel son entends-tu au début ?`),200)}
-    else say('Regarde l\'image, puis lis les mots. Lequel va avec l\'image ?');
+    const Q=genLecture(S.lvl,q+off);
+    const top=Q.top.pic?`<div class="pic">${Q.top.pic}</div>`:`<div class="word" style="font-size:${Q.top.long?'24px':'40px'}">${Q.top.text}</div>`;
+    panel.innerHTML=head(st,q,N)+`<div class="card">${top}<div><button class="say" id="again"><i>▶</i>Réécouter</button></div></div><p class="q">${Q.title}</p><div class="choices" id="ch">${Q.opts.map((o,k)=>o.pic?`<button class="wopt" data-k="${k}" style="font-size:44px">${o.pic}</button>`:`<button class="wopt" data-k="${k}">${o.label}</button>`).join('')}</div>`;
+    $('again').onclick=()=>say(Q.speak);setTimeout(()=>say(Q.speak),200);
     let lock=false;
-    $('ch').onclick=e=>{const b=e.target.closest('button');if(!b||lock)return;const o=opts[b.dataset.k];
-      if(ce1?o===w:o===t){lock=true;good();toast(rnd(['Bravo !','Super !','Oui !']));b.classList.add(ce1?'yes':'jump');
-        if(!ce1){const wd=$('wd');wd.className='word';wd.innerHTML=`<b>${w[0].slice(0,t.k.length)}</b>${w[0].slice(t.k.length)}`;say(`Oui ! ${w[0]} commence par ${t.s}.`)}else say(`Oui ! C'est écrit : ${w[0]}.`);
-        setTimeout(()=>{q++;q<N?ask():win(i,err)},2600)}
-      else{err++;bad();b.classList.add('shake');setTimeout(()=>b.classList.add('no'),450);say(ce1?`Non, ici c'est écrit ${o[0]}. Essaie encore !`:`Essaie encore ! ${w[0]}.`)}};
+    $('ch').onclick=e=>{const b=e.target.closest('button');if(!b||lock)return;const o=Q.opts[b.dataset.k];
+      if(o.ok){lock=true;good();toast(rnd(['Bravo !','Super !','Oui !']));b.classList.add('yes');say(Q.okSay);setTimeout(()=>{q++;q<N?ask():win(i,err)},2600)}
+      else{err++;bad();b.classList.add('shake');setTimeout(()=>b.classList.add('no'),450);say(Q.badSay)}};
   };ask();
 }
 
 function calcul(i){
-  const st=ST[i],N=3,ce1=S.lvl==='ce1',max=ce1?20:10;let q=0,err=0;
+  const st=ST[i],N=3,off=ri(0,3);let q=0,err=0;
   const ask=()=>{
-    let a,b,r;const minus=!!st.minus;
-    if(minus){a=ri(ce1?6:3,max-(ce1?2:0));b=ri(1,Math.min(ce1?9:4,a-1));r=a-b}else{a=ri(1,ce1?12:6);b=ri(1,Math.min(ce1?8:4,max-a));r=a+b}
-    const set=new Set([r]);while(set.size<3){const v=r+ri(-3,3);if(v>=0&&v<=max)set.add(v)}
-    const opts=shuffle([...set]);
+    const Q=genCalcul(S.lvl,!!st.minus,q+off);
     const ball=(n,c,x=0)=>Array.from({length:n},(_,k)=>`<i style="background:${c}" class="${k>=n-x?'x':''}"></i>`).join('');
-    const balls=minus?ball(a,'#2ec4b6',b):ball(a,'#ff5d73')+'<em>+</em>'+ball(b,'#2ec4b6');
-    panel.innerHTML=head(st,q,N)+`<div class="sum">${a} ${minus?'−':'+'} ${b} = ?</div><div class="balls">${balls}</div><p class="q">Combien ça fait ?</p><div class="choices" id="ch">${opts.map(v=>`<button class="num" data-v="${v}">${v}</button>`).join('')}</div>`;
-    const phr=`${NUM[a]} ${minus?'moins':'plus'} ${NUM[b]}`;say(`Combien font ${phr} ?`);
+    const balls=Q.balls?(Q.balls.minus?ball(Q.balls.a,'#2ec4b6',Q.balls.b):ball(Q.balls.a,'#ff5d73')+'<em>+</em>'+ball(Q.balls.b,'#2ec4b6')):'';
+    panel.innerHTML=head(st,q,N)+`<div class="sum">${Q.eq}</div>${balls?`<div class="balls">${balls}</div>`:''}<p class="q">Combien ça fait ?</p><div class="choices" id="ch">${Q.opts.map(v=>`<button class="num" data-v="${v}">${v}</button>`).join('')}</div>`;
+    say(`Combien font ${Q.phr} ?`);
     let lock=false;
     $('ch').onclick=e=>{const btn=e.target.closest('button');if(!btn||lock)return;
-      if(+btn.dataset.v===r){lock=true;good();toast(rnd(['Bravo !','Bien calculé !','Oui !']));btn.classList.add('yes');say(`Oui ! ${phr} font ${NUM[r]}.`);setTimeout(()=>{q++;q<N?ask():win(i,err)},2400)}
-      else{err++;bad();btn.classList.add('shake');setTimeout(()=>btn.classList.add('no'),450);say('Essaie encore ! Tu peux compter les ronds.')}};
+      if(+btn.dataset.v===Q.r){lock=true;good();toast(rnd(['Bravo !','Bien calculé !','Oui !']));btn.classList.add('yes');say(`Oui ! ${Q.phr} : ${sayN(Q.r)}.`);setTimeout(()=>{q++;q<N?ask():win(i,err)},2400)}
+      else{err++;bad();btn.classList.add('shake');setTimeout(()=>btn.classList.add('no'),450);say('Essaie encore ! '+Q.hint)}};
   };ask();
 }
 
