@@ -844,7 +844,8 @@ $('quit').onclick=()=>{running=false;playMusic('home');confetti(false);if(R){S.p
 /* Fête : musique et confettis */
 let music=null;
 /* Musiques d'Estelle : accueil, vallée, fête */
-const MUS={home:'audio/accueil.mp3',valley:'audio/vallee.mp3',party:'audio/fete.mp3',create:'audio/creation.mp3'},VOL={home:.5,valley:.32,party:.55,create:.45};
+const MUS={home:'audio/accueil.mp3',valley:'audio/vallee.mp3',party:'audio/fete.mp3',create:'audio/creation.mp3',desert:'audio/desert.mp3'},VOL={home:.5,valley:.32,party:.55,create:.45,desert:.36};
+const worldMus=()=>typeof WID!=='undefined'&&WID==='desert'?'desert':'valley';
 const AUD={};let curMus=null;
 function playMusic(k){
   curMus=k;Object.keys(MUS).forEach(n=>{const a=AUD[n];if(a&&n!==k)a.pause()});
@@ -855,7 +856,7 @@ function playMusic(k){
 function unlockAudio(){Object.keys(MUS).forEach(k=>{if(AUD[k])return;const a=AUD[k]=Object.assign(new Audio(MUS[k]),{loop:true,preload:'auto'});if(k==='home')return;a.muted=true;a.play().then(()=>{a.pause();a.currentTime=0;a.muted=false}).catch(()=>{a.muted=false})})}
 function duck(on){const a=AUD[curMus];if(a&&!S.mute)a.volume=VOL[curMus]*(on?.35:1)}
 function toggleMute(){S.mute=!S.mute;save();document.querySelectorAll('.mute').forEach(b=>b.textContent=S.mute?'🔇':'🔊');if(S.mute)Object.values(AUD).forEach(a=>a.pause());else playMusic(curMus)}
-const startMusic=()=>playMusic('party'),stopMusic=()=>playMusic(running?'valley':null);
+const startMusic=()=>playMusic('party'),stopMusic=()=>playMusic(running?worldMus():null);
 function confetti(on){const c=$('confetti');c.innerHTML=on?Array.from({length:44},(_,k)=>`<i style="left:${Math.random()*100}%;background:${['#ffd66b','#3fc1c9','#f05d5e','#8b65cc','#43b58a','#fff'][k%6]};animation-duration:${2.6+Math.random()*2.4}s;animation-delay:${-Math.random()*4}s"></i>`).join(''):''}
 
 /* ================= Monde 3D : la Vallée des Sons ================= */
@@ -1188,7 +1189,7 @@ function enter(){
   ['home','setup'].forEach(k=>$(k).style.display='none');$('play').style.display='block';
   if(typeof THREE==='undefined'){$('nogl').hidden=false;return}
   if(!R){try{build3D()}catch(e){$('nogl').hidden=false;return}}
-  partyOn=false;$('partyBox').hidden=true;confetti(false);playMusic('valley');R.dancers.forEach(d=>R.scene.remove(d));R.dancers.length=0;R.dancers3d.forEach(d=>R.scene.remove(d));R.dancers3d.length=0;
+  partyOn=false;$('partyBox').hidden=true;confetti(false);playMusic(worldMus());R.dancers.forEach(d=>R.scene.remove(d));R.dancers.length=0;R.dancers3d.forEach(d=>R.scene.remove(d));R.dancers3d.length=0;
   refreshWorld();hud();
   if(!running){running=true;lt=performance.now();requestAnimationFrame(loop3D)}
 }
