@@ -698,8 +698,8 @@ function drawLook(){
   if(lookTab==='hair')o.innerHTML=`<div class="lrow">${LOOK.hair.map(e=>chip('hair',e,Lk.hair)).join('')}</div><p class="flabel" style="margin:4px 0 0">Couleur des cheveux</p><div class="lrow">${LOOK.hairc.map(v=>sw('hairc',v,Lk.hairc)).join('')}</div>`;
   preview3D();
 }
-function setLook(g,v){if(g==='wear'){if(v==='none'){const Lk=look();Lk.wear=[];S.look=Lk;save();if(R)setHero3D();drawLook();return}wearItem(v,!(look().wear||[]).includes(v));tone([700,940],.05);return}const Lk=look();if(g==='acc')Lk.acc=v==='1';else Lk[g]=v===''?null:v;S.look=Lk;save();drawLook();tone([700,940],.05)}
-function diceLook(){const p=a=>a[Math.floor(Math.random()*a.length)];S.look={body:p(LOOK.body),eyes:p(LOOK.eyes),expr:p(LOOK.expr)[0],hair:p(LOOK.hair)[0],hairc:p(LOOK.hairc),acc:Math.random()<.6,wear:look().wear};save();drawLook();tone([523,659,784],.07);say('Surprise !')}
+function setLook(g,v){if(g==='wear'){if(v==='none'){const Lk=look();Lk.wear=[];S.look=Lk;save();if(R)setHero3D();drawLook();return}wearItem(v,!(look().wear||[]).includes(v));return}const Lk=look();if(g==='acc')Lk.acc=v==='1';else Lk[g]=v===''?null:v;S.look=Lk;save();drawLook()}
+function diceLook(){const p=a=>a[Math.floor(Math.random()*a.length)];S.look={body:p(LOOK.body),eyes:p(LOOK.eyes),expr:p(LOOK.expr)[0],hair:p(LOOK.hair)[0],hairc:p(LOOK.hairc),acc:Math.random()<.6,wear:look().wear};save();drawLook();say('Surprise !')}
 $('dice').addEventListener('click',diceLook);
 $('optsBtn').addEventListener('click',()=>{lookTab=lookTab==='opts'?'letter':'opts';drawLook()});
 $('ltabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lookTab=b.dataset.t;drawLook()});
@@ -852,19 +852,19 @@ function drawSetup(){
 }
 const drawHome=drawSetup;
 function initThemes(){$('themes').innerHTML=Object.entries(THEMES).map(([k,t])=>`<button data-t="${k}" aria-label="Couleurs ${t.lab}"><i style="background:linear-gradient(160deg,${t.sky[0]},${t.sky[2]} 60%,${t.ui.coral})"></i>${t.lab}</button>`).join('');
-$('themes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.theme=b.dataset.t;save();applyTheme();tone([660,880],.06)});
+$('themes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.theme=b.dataset.t;save();applyTheme()});
 applyTheme()}
 $('begin').onclick=()=>{unlockAudio();sfxLoad('pop').catch(()=>{});sfxLoad('chime').catch(()=>{});playMusic('create');show('setup');$('name').value=S.name||'';drawSetup();say('Choisis ton personnage, puis écris ton prénom.')};
 $('back').onclick=()=>{playMusic(null);try{speechSynthesis.cancel()}catch(e){}show('home')};
 document.querySelectorAll('.mute:not(#mute2)').forEach(b=>{b.textContent=S.mute?'🔇':'🔊';b.addEventListener('click',e=>{e.stopPropagation();toggleMute()})});
 $('mute2').addEventListener('click',e=>{e.stopPropagation();toggleMute()});const sndIcon=()=>{$('mute2').textContent=S.mute?'🔇':'🔊'};sndIcon();
-$('abc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.letter=b.dataset.k;save();drawSetup();tone([660,880],.06);say(`Tu as choisi ${NAMES[S.letter]}, la lettre ${S.letter.toUpperCase()} !`)});
+$('abc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.letter=b.dataset.k;save();drawSetup();say(`Tu as choisi ${NAMES[S.letter]}, la lettre ${S.letter.toUpperCase()} !`)});
 $('lvl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.lvl=b.dataset.l;save();drawSetup()});
 $('name').addEventListener('input',()=>{$('play-btn').disabled=!$('name').value.trim()});
 $('name').addEventListener('keydown',e=>{if(e.key==='Enter'&&$('name').value.trim())$('play-btn').click()});
 const reset=()=>{S.px=W.spawn[0];S.pz=W.spawn[1];S.done=[];S.stars=[];S.coins=[];S.talked=[];S.mis={};S.mot={w:null,got:[]};S.son={n:0};if(R){partyOn=false;dispose3D()}save()};
 $('setup').addEventListener('pointerdown',()=>{if(!curMus&&$('setup').style.display!=='none'){unlockAudio();playMusic('create')}},true);
-$('setup').addEventListener('pointerdown',e=>{const b=e.target.closest('button,.opt,[data-k],[data-v]');if(!b)return;if(b.id==='play-btn'||b.id==='dice')sfx('chime',1,.5);else sfx('pop',.92+Math.random()*.22,.6)},true);
+$('setup').addEventListener('pointerdown',e=>{const b=e.target.closest('button,.opt,[data-k],[data-v]');if(!b)return;sfx('pop',.92+Math.random()*.22,.6)},true);
 $('play-btn').onclick=()=>{
   S.name=$('name').value.trim().slice(0,16);const cont=hasProgress();if(!cont)reset();save();
   $('setup').style.display='none';enter();
