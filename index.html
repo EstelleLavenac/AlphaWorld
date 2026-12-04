@@ -1288,7 +1288,7 @@ function drawMini(time){const cv=$('mini');if(!cv||!R)return;const key=ZONES.map
   if(gl){const dx=gl.x-p.x,dz=gl.z-p.z,a=Math.atan2(dx,-dz)+yw,d=Math.hypot(dx,dz)*sc;if(d>W/2-14){g.save();g.translate(W/2+Math.sin(a)*(W/2-16),W/2-Math.cos(a)*(W/2-16));g.rotate(a);g.fillStyle='#ffd23f';g.strokeStyle='#17243a';g.lineWidth=3;g.beginPath();g.moveTo(0,-12);g.lineTo(10,8);g.lineTo(-10,8);g.closePath();g.fill();g.stroke();g.restore()}}}
 /* Cinématique façon Sims : bandes noires, zoom sur le personnage qui fait la fête, titre */
 function cinematic(o){if(!R||R.cine)return;const T=THREE;R.target=null;joy.on=false;joy.x=joy.z=0;
-  R.cine={t:0,dur:o.dur||7.5,end:o.end,from:R.cam.clone(),a0:(R.camYaw||0)+Math.PI,spin:0,jumps:[1.1,2.3,3.5],skip:false};
+  R.cine={t:0,dur:o.dur||7.5,end:o.end,from:R.cam.clone(),a0:o.a0??((R.camYaw||0)+Math.PI),spin:0,jumps:[1.1,2.3,3.5],skip:false};
   $('cineIc').textContent=o.ic||'';$('cineSm').textContent=o.sm||'';$('cineTx').textContent=o.tx||'';
   const pl=$('play');pl.classList.add('cine');requestAnimationFrame(()=>pl.classList.add('on'));
   setTimeout(()=>{if(R&&R.cine)pl.classList.add('title')},1300);
@@ -1299,7 +1299,7 @@ function cineTick(dt,time,base){const c=R.cine,T=THREE,p=R.pos;c.t+=dt;
   c.jumps.forEach((j,k)=>{if(j!==null&&c.t>=j){c.jumps[k]=null;R.vy=7.4;hop()}});
   R.vy-=22*dt;R.y=Math.max(0,R.y+R.vy*dt);if(R.y===0)R.vy=Math.max(0,R.vy);R.hero.position.y=base+R.y;
   if(c.t>2.3&&c.t<3.1)c.spin=(c.t-2.3)/.8*Math.PI*2;else c.spin=0;
-  const e=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,a=c.a0+c.t*.32,k=e(Math.min(1,c.t/2.2)),out=e(Math.max(0,(c.t-(c.dur-1.6))/1.6));
+  const e=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,a=c.a0+Math.sin(c.t*.35)*.5,k=e(Math.min(1,c.t/2.2)),out=e(Math.max(0,(c.t-(c.dur-1.6))/1.6));
   const close=new T.Vector3(p.x+Math.sin(a)*6.4,base+2.3,p.z+Math.cos(a)*6.4),far=new T.Vector3(p.x+Math.sin(a)*12,base+7,p.z+Math.cos(a)*12);
   const pos=c.from.clone().lerp(close,k).lerp(far,out);R.cam.copy(pos);R.camera.position.copy(pos);R.camera.lookAt(p.x,base+1.5+R.y*.3,p.z);
   if(c.t>=c.dur)cineEnd()}
@@ -1312,7 +1312,7 @@ function startParty(first){
   $('partyTot').innerHTML=`<b>★ ${tot}</b> étoiles sur ${ST.length*3} · ${S.coins.length} jetons`;
   if(first){tone([523,659,784,1046,784,1046,1318],.12);const nw=WID==='vallee'&&!(S.wdone&&S.wdone.vallee);S.wdone=S.wdone||{};S.wdone[WID]=true;save();$('map2').hidden=WID!=='vallee';if(nw){$('mapBtn').classList.add('new');R.newWorld=true}
     say(`Bravo ${S.name||''} ! ${W.txt.party} Tout le monde danse pour toi. Tu as gagné ${tot} étoiles et ramassé ${S.coins.length} jetons !`+(nw?' Et un nouveau monde s\'ouvre : le Désert des Mots ! Regarde la carte des mondes.':''))}
-  if(first&&R.newWorld){R.newWorld=false;setTimeout(()=>cinematic({ic:'🐪',sm:'Nouveau monde débloqué !',tx:'Le Désert des Mots',dur:8,end:()=>{$('partyBox').hidden=false;openMap()}}),2600)}else setTimeout(()=>{$('partyBox').hidden=false},first?2500:0);
+  if(first&&R.newWorld){R.newWorld=false;setTimeout(()=>cinematic({a0:Math.atan2(R.pos.x-W.pc[0],R.pos.z-W.pc[1]),ic:'🐪',sm:'Nouveau monde débloqué !',tx:'Le Désert des Mots',dur:8,end:()=>{$('partyBox').hidden=false;openMap()}}),2600)}else setTimeout(()=>{$('partyBox').hidden=false},first?2500:0);
 }
 $('again2').onclick=()=>{reset();enter();say("C'est reparti !")};
 $('menu2').onclick=()=>$('quit').click();
