@@ -913,7 +913,7 @@ const WORLDS={
   ST,NPC,ZONES,tokens:TOKEN_SPOTS,sonSpots:SON_SPOTS,wanda:WANDA,emile:EMILE,lost:[6.2,-11.8],lostK:['o','u','i'],enK:['e','a'],sonK:['w','b'],
   words:{cp:[['LUNE','🌙'],['LION','🦁'],['MOTO','🏍️'],['KIWI','🥝']],ce1:[['DRAGON','🐉'],['CHEVAL','🐴'],['FUSÉE','🚀'],['ÉTOILE','⭐']]},
   txt:{lost:'Je m’étais cachée derrière les rochers.',enIc:'🔭',enRole:'l’astronome',enWho:'l’astronome',sonIc:'📚',sonRole:'la bibliothécaire',sonWho:'la bibliothécaire',sonWhy:'Mes livres ont mélangé tous les sons !',
-   fin:'Toute la vallée est réparée ! Retourne à la fontaine pour la grande fête !',goParty:'Retourne à la fontaine : c’est la fête !',party:'Tu as rallumé tous les cristaux de la Vallée des Sons !'},
+   fin:'Toute la vallée est réparée ! C’est l’heure de la grande fête !',goParty:'Retourne à la fontaine : c’est la fête !',party:'Tu as rallumé tous les cristaux de la Vallée des Sons !'},
   block:(x,z)=>(riverDist(x,z)<2.9&&!onBridge(x,z))||Math.hypot(x,z)>37,allOpen:true},
  desert:{id:'desert',name:'Le Désert des Mots',short:'le Désert des Mots',ic:'🐪',col:'#f2b45c,#e0703f',spawn:[-25,6],pc:[-22,10],
   ST:[{t:'lecture',p:[-30,4]},{t:'calcul',p:[-14,30]},{t:'lecture',p:[0,14]},{t:'course',p:[8,34]},{t:'calcul',p:[32,-10],minus:1},{t:'natation',p:[20,-14]},{t:'lecture',p:[-24,-24]},{t:'velo',p:[-10,-30]}],
@@ -929,7 +929,7 @@ const WORLDS={
   tokens:[[20,14],[28,22],[16,32],[-4,38],[24,36],[30,4],[36,30],[10,20]],sonSpots:[[-34,-15],[-30,-17],[-26,-15]],wanda:[-30,-10],emile:[24,-26],lost:[-38,36],lostK:['k','x','v'],enK:['s','j'],sonK:['m','l'],
   words:{cp:[['CACTUS','🌵'],['SOLEIL','☀️'],['LÉZARD','🦎'],['SABLE','⏳']],ce1:[['CHAMEAU','🐫'],['PALMIER','🌴'],['SCORPION','🦂'],['TORTUE','🐢']]},
   txt:{lost:'Je m’étais perdue dans les dunes.',enIc:'🌵',enRole:'la gardienne des dunes',enWho:'la gardienne des dunes',sonIc:'🏺',sonRole:'la marchande',sonWho:'la marchande',sonWhy:'Le vent du désert a mélangé tous mes sons !',
-   fin:'Tout le désert est réveillé ! Retourne à l’oasis pour la grande fête !',goParty:'Retourne à l’oasis : c’est la fête !',party:'Tu as rallumé tous les cristaux du Désert des Mots !'},
+   fin:'Tout le désert est réveillé ! C’est l’heure de la grande fête !',goParty:'Retourne à l’oasis : c’est la fête !',party:'Tu as rallumé tous les cristaux du Désert des Mots !'},
   block:(x,z)=>!dWalk(x,z),allOpen:true}
 };
 WORLDS.vallee.ground=groundH;WORLDS.vallee.zone=zoneIdx;WORLDS.desert.ground=groundD;WORLDS.desert.zone=dZone;WORLDS.desert.walls=desertWalls();
