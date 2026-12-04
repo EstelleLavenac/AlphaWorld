@@ -890,7 +890,7 @@ function groundD(x,z){const n=DES.n,fx=Math.max(0,Math.min(n-1.001,x-DES.x0)),fz
 const dZone=(x,z)=>z>-2?(x<-8?0:1):(x>4?2:3);
 /* Murets de pierre entre les zones, avec une porte qui s'ouvre quand la zone se débloque */
 /* Une seule porte : l'entrée du désert, toujours ouverte, juste devant le point d'arrivée */
-function desertWalls(){return[{x1:-23.8,z1:-.5,x2:-20.2,z2:-.5,k:0,gate:true,ax:'z'}]}
+function desertWalls(){return[{x1:-26.8,z1:1.5,x2:-23.2,z2:1.5,k:0,gate:true,ax:'z'}]}
 const WORLDS={
  vallee:{id:'vallee',name:'La Vallée des Sons',short:'la Vallée des Sons',ic:'🌈',col:'#5cbf86,#8b65cc',spawn:[0,28.5],pc:[0,0],
   ST,NPC,ZONES,tokens:TOKEN_SPOTS,sonSpots:SON_SPOTS,wanda:WANDA,emile:EMILE,lost:[6.2,-11.8],lostK:['o','u','i'],enK:['e','a'],sonK:['w','b'],
@@ -898,7 +898,7 @@ const WORLDS={
   txt:{lost:'Je m’étais cachée derrière les rochers.',enIc:'🔭',enRole:'l’astronome',enWho:'l’astronome',sonIc:'📚',sonRole:'la bibliothécaire',sonWho:'la bibliothécaire',sonWhy:'Mes livres ont mélangé tous les sons !',
    fin:'Toute la vallée est réparée ! Retourne à la fontaine pour la grande fête !',goParty:'Retourne à la fontaine : c’est la fête !',party:'Tu as rallumé tous les cristaux de la Vallée des Sons !'},
   block:(x,z)=>(riverDist(x,z)<2.9&&!onBridge(x,z))||Math.hypot(x,z)>37},
- desert:{id:'desert',name:'Le Désert des Mots',short:'le Désert des Mots',ic:'🐪',col:'#f2b45c,#e0703f',spawn:[-22,5],pc:[-22,10],
+ desert:{id:'desert',name:'Le Désert des Mots',short:'le Désert des Mots',ic:'🐪',col:'#f2b45c,#e0703f',spawn:[-25,6],pc:[-22,10],
   ST:[{t:'lecture',p:[-30,4]},{t:'calcul',p:[-14,30]},{t:'lecture',p:[0,14]},{t:'course',p:[8,34]},{t:'calcul',p:[32,-10],minus:1},{t:'natation',p:[20,-14]},{t:'lecture',p:[-24,-24]},{t:'velo',p:[-10,-30]}],
   NPC:[
    {p:[-17,2],k:'L',i:0,n:'Alma',t:"Bienvenue dans le Désert des Mots ! Ici, les épreuves sont un peu plus difficiles. Rallume les cristaux, et explore tout le désert : l'oasis, le village, les dunes et les falaises !"},
