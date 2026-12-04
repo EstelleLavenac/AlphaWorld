@@ -848,7 +848,7 @@ function initThemes(){$('themes').innerHTML=Object.entries(THEMES).map(([k,t])=>
 $('themes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.theme=b.dataset.t;save();applyTheme();tone([660,880],.06)});
 applyTheme()}
 $('begin').onclick=()=>{unlockAudio();playMusic('create');show('setup');$('name').value=S.name||'';drawSetup();say('Choisis ton personnage, puis écris ton prénom.')};
-$('back').onclick=()=>{playMusic('home');show('home')};
+$('back').onclick=()=>{playMusic(null);try{speechSynthesis.cancel()}catch(e){}show('home')};
 document.querySelectorAll('.mute:not(#mute2)').forEach(b=>{b.textContent=S.mute?'🔇':'🔊';b.addEventListener('click',e=>{e.stopPropagation();toggleMute()})});
 $('mute2').addEventListener('click',e=>{e.stopPropagation();if(!modalOpen&&!chal)openSound()});const sndIcon=()=>{$('mute2').textContent=(S.mute&&S.novoice)?'🔇':'🔊'};sndIcon();
 $('abc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.letter=b.dataset.k;save();drawSetup();tone([660,880],.06);say(`Tu as choisi ${NAMES[S.letter]}, la lettre ${S.letter.toUpperCase()} !`)});
@@ -862,12 +862,12 @@ $('play-btn').onclick=()=>{
   say(cont?`Re-bonjour ${S.name} ! On continue l'aventure.`:`Bienvenue ${S.name} dans la Vallée des Sons ! Déplace-toi avec le joystick, ou touche l'endroit où tu veux aller. Suis la flèche jaune jusqu'aux cristaux !`);
 };
 $('restart').onclick=()=>{reset();drawSetup()};
-$('quit').onclick=()=>{running=false;playMusic('home');confetti(false);if(R){S.px=+R.pos.x.toFixed(2);S.pz=+R.pos.z.toFixed(2)}save();show('home')};
+$('quit').onclick=()=>{running=false;playMusic(null);try{speechSynthesis.cancel()}catch(e){}confetti(false);if(R){S.px=+R.pos.x.toFixed(2);S.pz=+R.pos.z.toFixed(2)}save();show('home')};
 
 /* Fête : musique et confettis */
 let music=null;
 /* Musiques d'Estelle : accueil, vallée, fête */
-const MUS={home:'audio/accueil.mp3',valley:'audio/vallee.mp3',party:'audio/fete.mp3',create:'audio/creation.mp3',desert:'audio/desert.mp3'},VOL={home:.5,valley:.32,party:.55,create:.45,desert:.36};
+const MUS={valley:'audio/vallee.mp3',party:'audio/fete.mp3',create:'audio/creation.mp3',desert:'audio/desert.mp3'},VOL={home:.5,valley:.32,party:.55,create:.45,desert:.36};
 const worldMus=()=>typeof WID!=='undefined'&&WID==='desert'?'desert':'valley';
 const AUD={};let curMus=null;
 function playMusic(k){
