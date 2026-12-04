@@ -389,7 +389,7 @@ body::after{content:"";position:fixed;inset:0;background-image:var(--noise);opac
         <p class="flabel">Les couleurs de ton jeu</p><div class="themes" id="themes"></div>
         <label class="voice" hidden>Voix <select id="voiceSel"><option value="">Automatique</option></select></label>
         <button class="linkbtn" id="restart" hidden>Recommencer une nouvelle partie</button>
-        <p class="credits">Décors 3D : « Free Low Poly Forest » et « Low Poly Fly Agaric » par purepoly, « Low Poly Western » par gallacs (CC BY 4.0), « Low Poly Tree Pack » par Pasha (Sketchfab) ; « Low poly medieval tower on a small rocky island » par Orpind (Sketchfab, CC BY-NC-ND 4.0) ; « Low Poly Desert » par Edwin3D (Sketchfab) ; « Animals » par tsutomu.saito (Sketchfab, CC BY 4.0). Musique de la vallée : « Spring Waltz of the Glen », geoffharvey (Pixabay). Bruitages : Universfield et Emand Edroff (Pixabay).</p>
+        <p class="credits">Décors 3D : « Free Low Poly Forest » et « Low Poly Fly Agaric » par purepoly, « Low Poly Western » par gallacs (CC BY 4.0), « Low Poly Tree Pack » par Pasha (Sketchfab) ; « Low poly medieval tower on a small rocky island » par Orpind (Sketchfab, CC BY-NC-ND 4.0) ; « Low Poly Desert » par Edwin3D (Sketchfab) ; « Animals » par tsutomu.saito (Sketchfab, CC BY 4.0). Musique de la vallée : « Spring Waltz of the Glen », geoffharvey (Pixabay). Bruitages : Universfield et Emand Edroff (Pixabay). Texture de l’eau : organ collector (Sketchfab, CC BY 4.0).</p>
       </div>
     </aside>
     <footer class="cas-bottom">
@@ -1094,9 +1094,8 @@ function build3D(){
   const rv=[],ri=[],ruv=[];RP.forEach((p,i)=>{const q=RP[Math.min(RP.length-1,i+1)],o=RP[Math.max(0,i-1)],tx=q[0]-o[0],tz=q[1]-o[1],l=Math.hypot(tx,tz)||1,nx=-tz/l*2.6,nz=tx/l*2.6;
     rv.push(p[0]+nx,.05,p[1]+nz,p[0]-nx,.05,p[1]-nz);ruv.push(0,i*.35,1,i*.35);if(i){const k=i*2;ri.push(k-2,k-1,k,k-1,k+1,k)}});
   const rg=new T.BufferGeometry();rg.setAttribute('position',new T.Float32BufferAttribute(rv,3));rg.setAttribute('uv',new T.Float32BufferAttribute(ruv,2));rg.setIndex(ri);rg.computeVertexNormals();
-  const waterTex=cTex((g,w,h)=>{g.fillStyle='#ffffff';g.fillRect(0,0,w,h);for(let k=0;k<70;k++){const y=Math.random()*h,x=Math.random()*w,l=20+Math.random()*60;g.strokeStyle=`rgba(255,255,255,${.5+Math.random()*.5})`;g.lineWidth=2+Math.random()*2;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+l/2,y-6,x+l,y);g.stroke()}
-    const im=g.getImageData(0,0,w,h);for(let i=0;i<im.data.length;i+=4){const v=im.data[i];im.data[i]=Math.round(150+v*.42);im.data[i+1]=Math.round(225+v*.12);im.data[i+2]=255}g.putImageData(im,0,0);
-    for(let k=0;k<90;k++){g.fillStyle=`rgba(255,255,255,${.4+Math.random()*.6})`;g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,6+Math.random()*14,1.5,0,0,7);g.fill()}},128,128);
+  /* Texture d'eau tirée du modèle « small flat cube of water » (organ collector, CC BY 4.0) */
+  const waterTex=new T.TextureLoader().load('img/water.jpg');waterTex.encoding=T.sRGBEncoding;
   waterTex.wrapS=waterTex.wrapT=T.RepeatWrapping;
   water=new T.Mesh(rg,lin(new T.MeshStandardMaterial({color:'#5fe0f0',map:waterTex,emissive:'#22b4e0',emissiveIntensity:.42,roughness:.2,metalness:.05,transparent:true,opacity:.92,side:T.DoubleSide})));water.receiveShadow=true;scene.add(water);
   const stoneM=M('#a7a3b8');for(let i=3;i<RP.length-1;i+=4){const p=RP[i],q=RP[i+1],tx=q[0]-p[0],tz=q[1]-p[1],l=Math.hypot(tx,tz)||1;[-1,1].forEach(sd=>{const s=.35+sr()*.45,x=p[0]-tz/l*sd*(2.8+sr()*.4),z=p[1]+tx/l*sd*(2.8+sr()*.4);if(BRIDGES.some(b=>Math.hypot(b.x-x,b.z-z)<6))return;add(new T.DodecahedronGeometry(s,0),stoneM,x,s*.4,z,{})})}
@@ -1280,7 +1279,7 @@ function loop3D(t){
   // cristaux
   R.crys.forEach((c,i)=>{c.c.rotation.y+=dt*(S.done[i]?1.6:.5);c.c.position.y=groundH(c.x,c.z)+1.75+(S.done[i]?Math.sin(time*2+i)*.15:0)});
   R.fc.rotation.y+=dt*(partyOn?3:.8);R.fc.material.emissiveIntensity=partyOn?1.2+Math.sin(time*6)*.4:.6;
-  R.water.material.emissiveIntensity=.4+Math.sin(time*1.5)*.05;if(R.water.material.map)R.water.material.map.offset.y=-time*.18;R.fx&&R.fx(dt,time);if(R.fall)R.fall.material.map.offset.y=(time*1.6)%1;
+  R.water.material.emissiveIntensity=.4+Math.sin(time*1.5)*.05;if(R.water.material.map)R.water.material.map.offset.y=-time*.06;R.water.material.map.offset.x=Math.sin(time*.3)*.04;R.fx&&R.fx(dt,time);if(R.fall)R.fall.material.map.offset.y=(time*1.6)%1;
   R.npcs.forEach((n,i)=>{n.ex.position.y=n.y+2.4+Math.sin(time*3+i)*.12;const g=n.m3d;if(g&&g.userData.animal&&g.visible){const ii=g.userData.inner,b=Math.sin(time*2.2+i);ii.scale.y=ii.scale.x*(1+b*.025);const dx=R.pos.x-g.position.x,dz=R.pos.z-g.position.z;if(dx*dx+dz*dz<81){let dy=Math.atan2(dx,dz)-g.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));g.rotation.y+=dy*Math.min(1,dt*3)}}});
   R.clouds.forEach(c=>{c.position.x+=dt*.8;if(c.position.x>230)c.position.x=-230});
   R.dancers.forEach((d,k)=>{d.position.y=(d.userData.y0||0)+Math.abs(Math.sin(time*5+k))*.55;d.material.rotation=Math.sin(time*4+k)*.25});
