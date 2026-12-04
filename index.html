@@ -389,7 +389,7 @@ body::after{content:"";position:fixed;inset:0;background-image:var(--noise);opac
         <p class="flabel">Les couleurs de ton jeu</p><div class="themes" id="themes"></div>
         <label class="voice" hidden>Voix <select id="voiceSel"><option value="">Automatique</option></select></label>
         <button class="linkbtn" id="restart" hidden>Recommencer une nouvelle partie</button>
-        <p class="credits">Décors 3D : « Free Low Poly Forest » et « Low Poly Fly Agaric » par purepoly, « Low Poly Western » par gallacs (CC BY 4.0), « Low Poly Tree Pack » par Pasha (Sketchfab) ; « Low poly medieval tower on a small rocky island » par Orpind (Sketchfab, CC BY-NC-ND 4.0) ; « Low Poly Desert » par Edwin3D (Sketchfab) ; « Animals » par tsutomu.saito (Sketchfab, CC BY 4.0).</p>
+        <p class="credits">Décors 3D : « Free Low Poly Forest » et « Low Poly Fly Agaric » par purepoly, « Low Poly Western » par gallacs (CC BY 4.0), « Low Poly Tree Pack » par Pasha (Sketchfab) ; « Low poly medieval tower on a small rocky island » par Orpind (Sketchfab, CC BY-NC-ND 4.0) ; « Low Poly Desert » par Edwin3D (Sketchfab) ; « Animals » par tsutomu.saito (Sketchfab, CC BY 4.0). Musique de la vallée : « Spring Waltz of the Glen », geoffharvey (Pixabay).</p>
       </div>
     </aside>
     <footer class="cas-bottom">
@@ -870,7 +870,7 @@ $('quit').onclick=()=>{running=false;playMusic(null);try{speechSynthesis.cancel(
 /* Fête : musique et confettis */
 let music=null;
 /* Musiques d'Estelle : accueil, vallée, fête */
-const MUS={valley:'audio/vallee.mp3',party:'audio/fete.mp3',create:'audio/creation.mp3',desert:'audio/desert.mp3'},VOL={home:.5,valley:.32,party:.55,create:.45,desert:.36};
+const MUS={valley:'audio/valse.mp3',party:'audio/fete.mp3',create:'audio/creation.mp3',desert:'audio/desert.mp3'},VOL={home:.5,valley:.32,party:.55,create:.45,desert:.36};
 const worldMus=()=>typeof WID!=='undefined'&&WID==='desert'?'desert':'valley';
 const AUD={};let curMus=null;
 function playMusic(k){
