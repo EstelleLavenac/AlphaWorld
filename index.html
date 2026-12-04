@@ -908,6 +908,7 @@ function switchWorld(id){S.W=S.W||{};const keep={};PER.forEach(k=>keep[k]=S[k]);
   const nw=WORLDS[id],st=S.W[id]||{done:[],stars:[],coins:[],talked:[],mis:{},mot:{w:null,got:[]},son:{n:0},px:nw.spawn[0],pz:nw.spawn[1]};
   Object.assign(S,JSON.parse(JSON.stringify(st)));S.world=id;setWorld(id);stInit();save()}
 setWorld(S.world||'vallee');
+window.AW={get W(){return W},get R(){return R},get S(){return S},get chal(){return chal}};
 const worldOpen=id=>id==='vallee'||!!(S.wdone&&S.wdone.vallee);
 function worldProg(id){const st=id===WID?S:((S.W||{})[id]||{});const w=WORLDS[id];return{n:w.ST.filter((s,i)=>st.done&&st.done[i]).length,tot:w.ST.length}}
 function wallHit(x,z){const ws=W.walls;if(!ws)return -1;for(const s of ws){if(s.gate&&zoneOpen(s.k))continue;if(segDist(x,z,[s.x1,s.z1],[s.x2,s.z2])<.6)return s.gate?s.k:0}return -1}
