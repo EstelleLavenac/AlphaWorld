@@ -290,7 +290,7 @@ body::after{content:"";position:fixed;inset:0;background-image:var(--noise);opac
 .cas-go:disabled{opacity:.45;pointer-events:none}
 .cas-rail{scrollbar-width:none}.cas-rail::-webkit-scrollbar{display:none}.cas-panel{scrollbar-width:thin}
 @media (max-height:640px) and (orientation:landscape){.cas-rail{gap:8px;justify-content:center}.cas-rail i{width:48px;height:48px;font-size:22px}.cas-rail span{display:none}.cas-top{padding:8px 18px}.cas-bottom{padding:6px 18px 10px}.cas-go{min-height:58px}}
-@media (orientation:portrait),(max-width:620px){
+@media (orientation:portrait),(max-width:620px) and (min-height:521px){
   #setup{display:block;overflow-y:auto;-webkit-overflow-scrolling:touch}
   .cas{height:auto;flex:none;min-height:100%;grid-template-columns:1fr;grid-template-rows:auto auto auto auto auto;grid-template-areas:"top" "bottom" "stage" "rail" "panel";padding-bottom:96px}
   .cas-top{padding:12px 14px 4px}
@@ -315,19 +315,20 @@ body::after{content:"";position:fixed;inset:0;background-image:var(--noise);opac
   .cas-rail span{display:none}
   .cas-rail button.sel span,.cas-rail button[aria-selected="true"] span{display:none}
 }
-@media (orientation:landscape) and (max-height:520px) and (min-width:621px){
-  .cas{grid-template-columns:62px 1fr minmax(250px,330px);grid-template-rows:auto 1fr;grid-template-areas:"top top top" "rail stage panel"}
-  .cas-top{padding:6px 12px;gap:10px}.cas-top h2{font-size:20px}.cas-top .round{width:44px;height:44px}.cas-dice{width:44px;height:44px;font-size:21px}
-  .cas-rail{padding:2px 0 2px 10px;gap:5px;justify-content:flex-start}.cas-rail i{width:42px;height:42px;font-size:20px}.cas-rail span{display:none}
-  .cas-stage .mebig{bottom:62px}.cas-hint{display:none}
-  .cas-bottom{grid-area:stage;align-self:end;z-index:3;padding:6px 8px;gap:8px;align-items:center}
-  .cas-namebox{flex:1 1 150px;max-width:220px}.cas-namebox .flabel{display:none}.cas-bottom #name{min-height:46px;font-size:16px;padding:8px 12px}
-  .cas-bottom .seg.seg-s{align-self:center}.cas-bottom .seg button{min-height:40px;padding:0 10px}
-  .cas-go{min-height:50px;font-size:18px;padding:0 16px 0 6px;gap:6px}.cas-go b{width:38px;height:38px;font-size:20px}
-  .cas-panel{margin:0 10px 8px 0;padding:10px;gap:8px}.cas-panel h3{font-size:16px}
-  .cas-panel .abc{grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}.cas-panel .sw{width:40px;height:40px}.cas-panel .chip{min-height:42px;font-size:14px;flex-basis:110px}
+@media (orientation:landscape) and (max-height:520px){
+  .cas{grid-template-columns:58px 1fr minmax(270px,46vw);grid-template-rows:auto 1fr auto;grid-template-areas:"top top panel" "rail stage panel" "rail bottom bottom";padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+  .cas-top{padding:8px 10px 0;gap:8px}.cas-top h2{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.cas-top .round,.cas-top #back{width:40px;height:40px;min-height:40px}.cas-dice{width:40px;height:40px;font-size:19px;flex:none}
+  .cas-rail{padding:6px 0 6px 10px;gap:6px;justify-content:center}.cas-rail i{width:min(42px,calc((100vh - 70px)/7 - 6px));height:min(42px,calc((100vh - 70px)/7 - 6px));font-size:19px}.cas-rail span{display:none}.cas-rail button.sel i{box-shadow:0 0 0 3px #fff,0 6px 14px rgba(47,134,224,.45)}
+  .cas-stage .mebig{inset:0}.cas-hint{display:none}.cas-floor{bottom:4%}
+  .cas-bottom{padding:4px 10px 8px 8px;gap:8px;align-items:center}
+  .cas-namebox{flex:0 1 200px}.cas-namebox .flabel{display:none}.cas-bottom #name{min-height:44px;font-size:16px;padding:8px 12px}
+  .cas-bottom .seg.seg-s{align-self:center}.cas-bottom .seg button{min-height:40px;padding:0 12px}
+  .cas-go{min-height:50px;font-size:18px;padding:0 20px 0 6px;gap:8px}.cas-go b{width:38px;height:38px;font-size:20px}
+  .cas-panel{margin:8px 10px 0 0;padding:10px 10px 12px;gap:8px;border-radius:20px}.cas-panel h3{font-size:16px}
+  .cas-panel .abc{grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:6px}.cas-panel .abc button{min-height:0}
+  .cas-panel .lrow{gap:8px}.cas-panel .sw{width:40px;height:40px}.cas-panel .chip{min-height:42px;font-size:14px;flex-basis:120px;padding:6px 10px}
+  .cas-panel .flabel{font-size:13px;margin:2px 0 0}
 }
-
 /* Téléphone : on joue en paysage */
 #rotate{display:none;position:fixed;inset:0;z-index:999;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:30px;text-align:center;color:#fff;background:radial-gradient(ellipse at 50% 35%,#5bb5f5,#2b4a72 75%)}
 #rotate p{margin:0;font-size:19px;line-height:1.45;font-weight:700;max-width:300px}#rotate b{font-size:26px;font-weight:900}
@@ -377,7 +378,7 @@ body::after{content:"";position:fixed;inset:0;background-image:var(--noise);opac
 .phone-note{position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(92vw,420px);padding:16px 18px;border-radius:22px;color:#fff;text-align:center;background:rgba(23,36,58,.42);border:1px solid rgba(255,255,255,.85);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);box-shadow:0 12px 30px rgba(23,36,58,.25);z-index:5}
 #home>.phone-note{position:absolute}
 @media (max-height:500px) and (orientation:landscape){#home h1{font-size:clamp(30px,10vh,46px)}#home{gap:16px}
- .phone-note{display:flex;align-items:center;gap:14px;text-align:left;width:min(94vw,640px);padding:10px 12px 10px 18px;bottom:12px}.phone-note .pn-ic{display:none}.phone-note p{margin:0;font-size:13.5px;flex:1}.phone-note button{flex:none}}
+ .phone-note .pn-rot{display:none}.phone-note{display:flex;align-items:center;gap:14px;text-align:left;width:min(94vw,640px);padding:10px 12px 10px 18px;bottom:12px}.phone-note .pn-ic{display:none}.phone-note p{margin:0;font-size:13.5px;flex:1}.phone-note button{flex:none}}
 .phone-note .pn-ic{font-size:26px;letter-spacing:6px}.phone-note p{margin:6px 0 12px;font-size:15px;line-height:1.4;font-weight:700}.phone-note b{font-weight:900}
 .phone-note button{min-height:44px;padding:0 22px;border-radius:14px;background:#fff;color:#17243a;font:900 15px Nunito,system-ui,sans-serif}
 #mini{position:absolute;top:66px;right:10px;width:124px;height:124px;border-radius:50%;z-index:6;box-shadow:0 8px 20px rgba(23,36,58,.28),0 0 0 4px #fff;background:#f3ead6;pointer-events:none}
@@ -394,7 +395,7 @@ body::after{content:"";position:fixed;inset:0;background-image:var(--noise);opac
   <button class="mute round" id="mute1" aria-label="Couper ou remettre la musique">🔊</button>
   <div class="phone-note" id="phoneNote" hidden role="dialog" aria-label="Conseil d’écran">
     <div class="pn-ic">💻 📱</div>
-    <p><b>AlphaWorld est pensé pour la tablette et l’ordinateur.</b><br>Pour plus de confort, ouvre-le sur un plus grand écran, ou tourne ton téléphone en mode paysage.</p>
+    <p><b>AlphaWorld est pensé pour la tablette et l’ordinateur.</b><br>Pour plus de confort, ouvre-le sur un plus grand écran<span class="pn-rot">, ou tourne ton téléphone en mode paysage</span>.</p>
     <button id="pnGo">Jouer quand même</button>
   </div>
 </section>
