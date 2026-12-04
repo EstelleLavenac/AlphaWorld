@@ -1316,7 +1316,7 @@ function loop3D(t){
   // cristaux
   R.crys.forEach((c,i)=>{c.c.rotation.y+=dt*(S.done[i]?1.6:.5);c.c.position.y=groundH(c.x,c.z)+1.75+(S.done[i]?Math.sin(time*2+i)*.15:0)});
   R.fc.rotation.y+=dt*(partyOn?3:.8);R.fc.material.emissiveIntensity=partyOn?1.2+Math.sin(time*6)*.4:.6;
-  R.water.material.emissiveIntensity=.4+Math.sin(time*1.5)*.05;if(R.water.material.map)R.water.material.map.offset.y=-time*.06;R.water.material.map.offset.x=Math.sin(time*.3)*.04;R.fx&&R.fx(dt,time);if(R.fall)R.fall.material.map.offset.y=(time*1.6)%1;
+  R.water.material.emissiveIntensity=.4+Math.sin(time*1.5)*.05;{const wm=R.water.material.map;if(wm){wm.offset.y=-time*.06;wm.offset.x=Math.sin(time*.3)*.04}}R.fx&&R.fx(dt,time);if(R.fall&&R.fall.material.map)R.fall.material.map.offset.y=(time*1.6)%1;
   R.npcs.forEach((n,i)=>{n.ex.position.y=n.y+2.4+Math.sin(time*3+i)*.12;const g=n.m3d;if(g&&g.userData.animal&&g.visible){const ii=g.userData.inner,b=Math.sin(time*2.2+i);ii.scale.y=ii.scale.x*(1+b*.025);const dx=R.pos.x-g.position.x,dz=R.pos.z-g.position.z;if(dx*dx+dz*dz<81){let dy=Math.atan2(dx,dz)-g.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));g.rotation.y+=dy*Math.min(1,dt*3)}}});
   R.clouds.forEach(c=>{c.position.x+=dt*.8;if(c.position.x>230)c.position.x=-230});
   R.dancers.forEach((d,k)=>{d.position.y=(d.userData.y0||0)+Math.abs(Math.sin(time*5+k))*.55;d.material.rotation=Math.sin(time*4+k)*.25});
