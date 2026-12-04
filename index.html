@@ -305,6 +305,7 @@ body::after{content:"";position:fixed;inset:0;background-image:var(--noise);opac
 }
 
 /* Missions, carnet de progrès */
+@media (max-width:480px){.hud{gap:6px}.hud .round{width:44px;height:44px;font-size:20px;border-radius:14px}.hud .pill{padding:5px 10px;font-size:17px}.hud .pill:has(.dots){display:none}}
 .wmap{display:flex;flex-direction:column;gap:10px;width:100%;margin-top:6px}
 .wcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:20px;color:#fff;background:linear-gradient(120deg,var(--wc1),var(--wc2));box-shadow:0 6px 0 rgba(23,36,58,.18);font:inherit;cursor:pointer;border:3px solid transparent}
 .wcard.here{border-color:#ffd23f}.wcard.lock{filter:grayscale(.85);opacity:.6;cursor:default}
