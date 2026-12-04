@@ -328,6 +328,13 @@ body::after{content:"";position:fixed;inset:0;background-image:var(--noise);opac
   .cas-panel .abc{grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}.cas-panel .sw{width:40px;height:40px}.cas-panel .chip{min-height:42px;font-size:14px;flex-basis:110px}
 }
 
+/* Téléphone : on joue en paysage */
+#rotate{display:none;position:fixed;inset:0;z-index:999;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:30px;text-align:center;color:#fff;background:radial-gradient(ellipse at 50% 35%,#5bb5f5,#2b4a72 75%)}
+#rotate p{margin:0;font-size:19px;line-height:1.45;font-weight:700;max-width:300px}#rotate b{font-size:26px;font-weight:900}
+.rot-ph{width:74px;height:128px;border-radius:16px;border:5px solid #fff;position:relative;animation:rotph 2.6s ease-in-out infinite}
+.rot-ph i{position:absolute;left:50%;bottom:6px;width:16px;height:4px;margin-left:-8px;border-radius:3px;background:#fff}
+@keyframes rotph{0%,20%{transform:rotate(0)}45%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+@media (orientation:portrait){body.phone[data-scr=setup] #rotate,body.phone[data-scr=play] #rotate{display:flex}}
 /* Missions, carnet de progrès */
 /* Tableau de bord façon Sims : en bas, avec le portrait */
 .dock{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:7px 8px 7px 7px;border-radius:26px;background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 28px rgba(23,36,58,.22),inset 0 0 0 1.5px rgba(255,255,255,.9);z-index:7;max-width:calc(100% - 16px)}
@@ -384,7 +391,7 @@ body::after{content:"";position:fixed;inset:0;background-image:var(--noise);opac
   <button class="mute round" id="mute1" aria-label="Couper ou remettre la musique">🔊</button>
   <div class="phone-note" id="phoneNote" hidden role="dialog" aria-label="Conseil d’écran">
     <div class="pn-ic">💻 📱</div>
-    <p><b>AlphaWorld est pensé pour la tablette et l’ordinateur.</b><br>Pour plus de confort, ouvre-le sur un plus grand écran.</p>
+    <p><b>AlphaWorld est pensé pour la tablette et l’ordinateur.</b><br>Pour plus de confort, ouvre-le sur un plus grand écran, ou tourne ton téléphone en mode paysage.</p>
     <button id="pnGo">Jouer quand même</button>
   </div>
 </section>
@@ -421,6 +428,7 @@ body::after{content:"";position:fixed;inset:0;background-image:var(--noise);opac
   </div>
 </section>
 
+<div id="rotate" aria-live="polite"><div class="rot-ph"><i></i></div><p><b>Tourne ton téléphone</b><br>On joue en mode paysage, l’écran est plus grand&nbsp;!</p></div>
 <section id="play">
   <canvas id="cv"></canvas><div id="vig" style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(255,240,250,0) 55%,rgba(70,40,110,.24) 100%)"></div>
   <div class="dock" id="dock">
@@ -862,7 +870,7 @@ function openBook(){openModal();stInit();const lvl=S.lvl==='ce1'?'ce1':'cp';
 
 /* Accueil puis choix du personnage */
 const hasProgress=()=>S.done.length||S.talked.length||S.coins.length||Object.keys(S.mis||{}).length;
-function show(id){['home','setup'].forEach(k=>$(k).style.display=k===id?'flex':'none');$('play').style.display='none'}
+function show(id){document.body.dataset.scr=id;['home','setup'].forEach(k=>$(k).style.display=k===id?'flex':'none');$('play').style.display='none'}
 function drawSetup(){
   $('abc').innerHTML=LETTERS.map(k=>`<button data-k="${k}" class="${S.letter===k?'sel':''}" aria-label="Lettre ${k.toUpperCase()}">${letterHTML(k)}</button>`).join('');
   drawLook();
@@ -875,9 +883,10 @@ const drawHome=drawSetup;
 function initThemes(){$('themes').innerHTML=Object.entries(THEMES).map(([k,t])=>`<button data-t="${k}" aria-label="Couleurs ${t.lab}"><i style="background:linear-gradient(160deg,${t.sky[0]},${t.sky[2]} 60%,${t.ui.coral})"></i>${t.lab}</button>`).join('');
 $('themes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.theme=b.dataset.t;save();applyTheme()});
 applyTheme()}
-(function(){const ph=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<560;let seen=false;try{seen=sessionStorage.getItem('aw-phone')==='1'}catch(e){}
+(function(){const ph=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<560;if(ph)document.body.classList.add('phone');let seen=false;try{seen=sessionStorage.getItem('aw-phone')==='1'}catch(e){}
   if(ph&&!seen)$('phoneNote').hidden=false;$('pnGo').onclick=()=>{$('phoneNote').hidden=true;try{sessionStorage.setItem('aw-phone','1')}catch(e){}}})();
-$('begin').onclick=()=>{$('phoneNote').hidden=true;unlockAudio();sfxLoad('pop').catch(()=>{});sfxLoad('chime').catch(()=>{});playMusic('create');show('setup');$('name').value=S.name||'';drawSetup();say('Choisis ton personnage, puis écris ton prénom.')};
+$('begin').onclick=()=>{$('phoneNote').hidden=true;
+  if(document.body.classList.contains('phone')){try{const d=document.documentElement,fs=d.requestFullscreen||d.webkitRequestFullscreen;if(fs&&!document.fullscreenElement){const r=fs.call(d,{navigationUI:'hide'});const lk=()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}};r&&r.then?r.then(lk).catch(()=>{}):lk()}}catch(e){}}unlockAudio();sfxLoad('pop').catch(()=>{});sfxLoad('chime').catch(()=>{});playMusic('create');show('setup');$('name').value=S.name||'';drawSetup();say('Choisis ton personnage, puis écris ton prénom.')};
 $('back').onclick=()=>{playMusic(null);try{speechSynthesis.cancel()}catch(e){}show('home')};
 document.querySelectorAll('.mute:not(#mute2)').forEach(b=>{b.textContent=S.mute?'🔇':'🔊';b.addEventListener('click',e=>{e.stopPropagation();toggleMute()})});
 $('mute2').addEventListener('click',e=>{e.stopPropagation();toggleMute()});const sndIcon=()=>{$('mute2').textContent=S.mute?'🔇':'🔊'};sndIcon();
@@ -1257,7 +1266,7 @@ function nextGoal(){
   if(allDone())return partyOn?null:{x:W.pc[0],z:W.pc[1],txt:W.txt.goParty};
   return progGoal(R.pos)}
 function enter(){
-  ['home','setup'].forEach(k=>$(k).style.display='none');$('play').style.display='block';
+  ['home','setup'].forEach(k=>$(k).style.display='none');$('play').style.display='block';document.body.dataset.scr='play';
   if(typeof THREE==='undefined'){$('nogl').hidden=false;return}
   if(!R){try{build3D()}catch(e){$('nogl').hidden=false;return}}
   partyOn=false;$('partyBox').hidden=true;confetti(false);playMusic(worldMus());R.dancers.forEach(d=>R.scene.remove(d));R.dancers.length=0;R.dancers3d.forEach(d=>R.scene.remove(d));R.dancers3d.length=0;
