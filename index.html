@@ -367,6 +367,9 @@ body::after{content:"";position:fixed;inset:0;background-image:var(--noise);opac
 .btr{display:flex;flex-direction:column;align-items:center;width:84px;padding:8px 4px;border-radius:14px;background:#f1f2f5;font-size:32px}.btr small{font-size:11.5px;font-weight:800;text-align:center;line-height:1.2}.btr.ok{background:#fff4d6}
 .cas-panel .chip.locked{opacity:.55}
 
+.phone-note{position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(92vw,420px);padding:16px 18px;border-radius:22px;color:#fff;text-align:center;background:rgba(23,36,58,.42);border:1px solid rgba(255,255,255,.85);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);box-shadow:0 12px 30px rgba(23,36,58,.25);z-index:5}
+.phone-note .pn-ic{font-size:26px;letter-spacing:6px}.phone-note p{margin:6px 0 12px;font-size:15px;line-height:1.4;font-weight:700}.phone-note b{font-weight:900}
+.phone-note button{min-height:44px;padding:0 22px;border-radius:14px;background:#fff;color:#17243a;font:900 15px Nunito,system-ui,sans-serif}
 #mini{position:absolute;top:66px;right:10px;width:124px;height:124px;border-radius:50%;z-index:6;box-shadow:0 8px 20px rgba(23,36,58,.28),0 0 0 4px #fff;background:#f3ead6;pointer-events:none}
 @media(max-width:520px){#mini{width:96px;height:96px;top:64px}}
 </style>
@@ -379,6 +382,11 @@ body::after{content:"";position:fixed;inset:0;background-image:var(--noise);opac
   </div>
   <button class="big go cta" id="begin">Commencer</button>
   <button class="mute round" id="mute1" aria-label="Couper ou remettre la musique">🔊</button>
+  <div class="phone-note" id="phoneNote" hidden role="dialog" aria-label="Conseil d’écran">
+    <div class="pn-ic">💻 📱</div>
+    <p><b>AlphaWorld est pensé pour la tablette et l’ordinateur.</b><br>Pour plus de confort, ouvre-le sur un plus grand écran.</p>
+    <button id="pnGo">Jouer quand même</button>
+  </div>
 </section>
 
 <section id="setup">
@@ -867,7 +875,9 @@ const drawHome=drawSetup;
 function initThemes(){$('themes').innerHTML=Object.entries(THEMES).map(([k,t])=>`<button data-t="${k}" aria-label="Couleurs ${t.lab}"><i style="background:linear-gradient(160deg,${t.sky[0]},${t.sky[2]} 60%,${t.ui.coral})"></i>${t.lab}</button>`).join('');
 $('themes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.theme=b.dataset.t;save();applyTheme()});
 applyTheme()}
-$('begin').onclick=()=>{unlockAudio();sfxLoad('pop').catch(()=>{});sfxLoad('chime').catch(()=>{});playMusic('create');show('setup');$('name').value=S.name||'';drawSetup();say('Choisis ton personnage, puis écris ton prénom.')};
+(function(){const ph=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<560;let seen=false;try{seen=sessionStorage.getItem('aw-phone')==='1'}catch(e){}
+  if(ph&&!seen)$('phoneNote').hidden=false;$('pnGo').onclick=()=>{$('phoneNote').hidden=true;try{sessionStorage.setItem('aw-phone','1')}catch(e){}}})();
+$('begin').onclick=()=>{$('phoneNote').hidden=true;unlockAudio();sfxLoad('pop').catch(()=>{});sfxLoad('chime').catch(()=>{});playMusic('create');show('setup');$('name').value=S.name||'';drawSetup();say('Choisis ton personnage, puis écris ton prénom.')};
 $('back').onclick=()=>{playMusic(null);try{speechSynthesis.cancel()}catch(e){}show('home')};
 document.querySelectorAll('.mute:not(#mute2)').forEach(b=>{b.textContent=S.mute?'🔇':'🔊';b.addEventListener('click',e=>{e.stopPropagation();toggleMute()})});
 $('mute2').addEventListener('click',e=>{e.stopPropagation();toggleMute()});const sndIcon=()=>{$('mute2').textContent=S.mute?'🔇':'🔊'};sndIcon();
