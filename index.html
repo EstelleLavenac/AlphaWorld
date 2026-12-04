@@ -933,10 +933,12 @@ function miniDesert(g,tx,tz,S_){const n=DES.n,cz=['#f6dfae','#f0cf98','#f3c29b',
   g.lineCap='round';W.walls.forEach(s=>{g.strokeStyle=s.gate?(zoneOpen(s.k)?'#7fe9f2':'#ffd23f'):'#7a4b30';g.lineWidth=(s.gate?1.6:1)*S_;g.beginPath();g.moveTo(tx(s.x1),tz(s.z1));g.lineTo(tx(s.x2),tz(s.z2));g.stroke()})}
 WORLDS.vallee.mini=miniValley;WORLDS.desert.mini=miniDesert;
 /* Le désert : décor du fichier d'Estelle (Low Poly Desert d'Edwin3D) */
+const DCOL={Sand:'#eec58d',Rocks:'#d07d5a',Material_002:'#c9785a',Mat:'#e0b47c',Water:'#5fd0ea',Cactus:'#4fa84e',Cactus_2:'#5cb85a',Green:'#62b34d',Leaves:'#56a843',Plant:'#8cc05a',Trunk:'#9a6b4f',Dead_Tree:'#8a6a4f',House:'#f0cfa0',House2:'#dca26e',Roof:'#c0613c',door:'#7a4b2a',wood:'#9a6b4f',Well:'#c9ad8e',Well2:'#8a6a4f',Bones:'#f3ead8',Camel:'#d9a86a',Eagle1:'#6b4a2f',Eagle2:'#f3ead8',eagle3:'#f2c94c',eyes:'#17243a',Brown:'#8a5a3b',DarkBrown:'#5a3720'};
 const DESERT_URL='models/desert.glb';
 function placeDesert(){
   loadGLB(DESERT_URL).then(sc=>{if(!R||WID!=='desert')return;const o=prep(sc.clone(true));o.position.y=-DES.off;
-    o.traverse(m=>{if(!m.isMesh)return;const ms=Array.isArray(m.material)?m.material:[m.material];ms.forEach(mt=>{if('metalness' in mt)mt.metalness=0;if(mt.map)mt.map.encoding=THREE.sRGBEncoding})});R.scene.add(o);R.decorReady=true}).catch(e=>console.warn('désert',e));
+    o.traverse(m=>{if(!m.isMesh)return;const ms=Array.isArray(m.material)?m.material:[m.material];ms.forEach(mt=>{if('metalness' in mt)mt.metalness=0;if(mt.map)mt.map.encoding=THREE.sRGBEncoding;
+      const c=DCOL[(mt.name||'').replace(/\.\d+$/,'')];if(c&&!mt.userData.tinted){mt.userData.tinted=1;mt.vertexColors=false;mt.color.set(c).convertSRGBToLinear();mt.roughness=.9;if(mt.name==='Water'){mt.emissive=new THREE.Color('#1f9fd0').convertSRGBToLinear();mt.emissiveIntensity=.35;mt.roughness=.25}mt.needsUpdate=true}})});R.scene.add(o);R.decorReady=true}).catch(e=>console.warn('désert',e));
   loadGLB(DECOR_URL).then(sc=>{if(!R||WID!=='desert')return;const P={};sc.children.forEach(c=>P[c.name]=c);const ms=Object.keys(P).filter(n=>n.startsWith('mesa'));if(!ms.length)return;
     [[-130,-40,28],[-110,60,22],[-60,-140,26],[90,-130,30],[150,-20,24],[130,90,26],[20,150,22],[-150,-110,30]].forEach(([x,z,h],k)=>{const o=tpl(P[ms[k%ms.length]]).clone(true);o.scale.setScalar(h);o.position.set(x,-4.2,z);o.rotation.y=k*1.3;R.scene.add(o)})}).catch(()=>{});
 }
