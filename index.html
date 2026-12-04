@@ -301,6 +301,16 @@ body::after{content:"";position:fixed;inset:0;background-image:var(--noise);opac
   .cas-rail{flex-direction:row;padding:6px 14px;overflow-x:auto;gap:8px}
   .cas-rail i{width:54px;height:54px;font-size:24px}
   .cas-panel{margin:6px 14px 0;overflow:visible}
+  .cas-top h2{font-size:clamp(18px,5.6vw,24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .cas-top .round,.cas-top .cas-dice{width:46px;height:46px;flex:none}
+  #setup::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(96px + env(safe-area-inset-bottom));background:linear-gradient(rgba(226,235,246,0),rgba(226,235,246,.96) 55%);pointer-events:none;z-index:5}
+}
+@media (orientation:portrait) and (max-width:460px){
+  .cas-rail{justify-content:space-between;gap:4px;padding:6px 12px;overflow-x:visible}
+  .cas-rail button{flex:1 1 0;min-width:0}
+  .cas-rail i{width:44px;height:44px;font-size:20px;margin:0 auto}
+  .cas-rail span{display:none}
+  .cas-rail button.sel span,.cas-rail button[aria-selected="true"] span{display:none}
 }
 @media (orientation:landscape) and (max-height:520px) and (min-width:621px){
   .cas{grid-template-columns:62px 1fr minmax(250px,330px);grid-template-rows:auto 1fr;grid-template-areas:"top top top" "rail stage panel"}
