@@ -1325,13 +1325,14 @@ function actBubbles(time){const near=[],p=R.pos;letterTargets().forEach((g,i)=>{
     let b=g.userData.bub;if(!b){b=g.userData.bub=actBubble();R.scene.add(b)}
     const busy=(R.act&&R.act.g===g)||(R.actGo&&R.actGo.g===g)||modalOpen;b.visible=!busy&&!chal;
     const d=Math.hypot(g.position.x-p.x,g.position.z-p.z),hov=R.hovL===g;
-    const sc=(hov?1.18:1)*(d<7?1:.85)*(1+Math.sin(time*4+i)*.05);b.scale.set(1.9*sc,.9*sc,1);
-    b.position.set(g.position.x,g.position.y+(g.userData.bubY||3.25)+Math.sin(time*2.4+i)*.1,g.position.z);if(d<5)near.push(g)});
+    const sc=(hov?1.18:1)*(d<7?1:.85)*(1+Math.sin(time*4+i)*.05);b.scale.set(2.4*sc,1.14*sc,1);
+    b.position.set(g.position.x,g.position.y+(g.userData.bubY||3.45)+Math.sin(time*2.4+i)*.1,g.position.z);if(d<5)near.push(g)});
   if(near.length&&!S.actTip&&!modalOpen&&!R.act){S.actTip=1;save();caption('Clique sur une lettre pour lui faire un câlin, rire ou danser avec elle !');toast('🤗 Clique sur la lettre !')}}
 function closeActs(){const m=$('acts');if(m)m.remove()}
 function goAct(g,k){const p=R.pos,gx=g.position.x,gz=g.position.z,dx=p.x-gx,dz=p.z-gz,d=Math.hypot(dx,dz)||1;R.actGo={g,k};
   if(d<2.2){R.target=null;startAct();return}R.target={x:gx+dx/d*1.6,z:gz+dz/d*1.6};tapMark(new THREE.Vector3(R.target.x,0,R.target.z))}
 function startAct(){const {g,k}=R.actGo;R.actGo=null;R.target=null;if(R.mark)R.mark.visible=false;
+  {const hp=R.pos,an=Math.atan2(g.position.x-hp.x,g.position.z-hp.z);R.camYaw0=R.camYaw||0;R.camDist0=R.camDist||1;R.camYaw=an+Math.PI/2;R.camDist=.72;R.camT=performance.now()}
   R.act={g,k,t:0,dur:k==='danse'?4.6:3.4,fx:[],next:0,ry:g.rotation.y,note:0};
   if(k==='calin')sfx('chime',1,.5);if(k==='danse'){const mel=[523,659,784,659,880,784,659,523];mel.forEach((f,i)=>setTimeout(()=>{if(R.act&&R.act.g===g)tone([f],.14,'sine')},i*480))}}
 function actFx(a,txt,x,y,z,sc){const sp=textSprite(txt,{bg:null,size:170,w:256,h:256,scale:sc||.9,shadow:false});sp.material.depthTest=false;sp.renderOrder=15;sp.position.set(x,y,z);R.scene.add(sp);a.fx.push({sp,t:0,vx:(Math.random()-.5)*.6,vz:(Math.random()-.5)*.6})}
@@ -1347,6 +1348,7 @@ function actTick(dt,time){const a=R.act;if(!a)return;a.t+=dt;const g=a.g,hp=R.he
     if(u>a.next){a.next=u+.4;actFx(a,rnd(['🎵','🎶','✨']),mid.x+(Math.random()-.5)*2,mid.y+2.4,mid.z+(Math.random()-.5)*2,.8)}}
   a.fx=a.fx.filter(f=>{f.t+=dt;f.sp.position.y+=dt*1.1;f.sp.position.x+=f.vx*dt;f.sp.position.z+=f.vz*dt;f.sp.material.opacity=Math.max(0,1-f.t/1.4);if(f.t>1.4){R.scene.remove(f.sp);return false}return true});
   if(u>=a.dur){[gi,hi].forEach(i=>{if(i){i.rotation.x=0;i.rotation.z=0;i.position.y=0;i.scale.set(1,1,1)}});g.rotation.y=a.ry;a.fx.forEach(f=>R.scene.remove(f.sp));R.act=null;
+    R.camDist=R.camDist0||1;
     caption({calin:'Quel câlin tout doux !',rire:'Vous avez bien ri ensemble !',danse:'Super danse !'}[a.k])}}
 function loop3D(t){
   if(!running)return;
