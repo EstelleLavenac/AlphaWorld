@@ -458,7 +458,7 @@ body::after{content:"";position:fixed;inset:0;background-image:var(--noise);opac
   <canvas id="mini" width="260" height="260" aria-label="Carte"></canvas>
   <div id="joy" aria-label="Joystick"><div id="knob"></div></div>
   <button id="jump" aria-label="Sauter">▲<small>Saute</small></button>
-  <p class="hint">Flèches pour marcher, espace pour sauter · clique où aller · glisse pour tourner la caméra, molette pour zoomer</p>
+  <p class="hint">Flèches pour marcher, espace pour sauter · clique où aller · clique sur une lettre pour jouer avec elle · glisse pour tourner la caméra</p>
   <div id="chud" hidden><div class="chtop"><span class="ptitle" id="chType"></span><span class="dots" id="chDots"></span></div><p id="chQ"></p><button class="say" id="chSay" hidden><i>▶</i>Réécouter</button></div>
   <div id="lanes" hidden><button id="lnL" aria-label="Couloir de gauche">◀</button><button id="lnR" aria-label="Couloir de droite">▶</button></div>
   <div id="fade"></div>
@@ -1258,7 +1258,8 @@ function jump3D(){if(R&&!modalOpen&&R.y<=.01){R.vy=8.2;hop()}}
   const tapAt=e=>{const r=cvE.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);R.ray.setFromCamera(v,R.camera);return v};
   cvE.addEventListener('pointerdown',e=>{if(!R||modalOpen)return;if(!chal&&$('acts')&&!e.target.closest('#acts'))closeActs();if(chal){tapAt(e);chal.tap&&chal.tap(R.ray,e);return}
     pd={x:e.clientX,y:e.clientY,id:e.pointerId,moved:false};try{cvE.setPointerCapture(e.pointerId)}catch(_){}});
-  cvE.addEventListener('pointermove',e=>{if(!pd||e.pointerId!==pd.id||!R)return;const dx=e.clientX-pd.x,dy=e.clientY-pd.y;
+  cvE.addEventListener('pointermove',e=>{if(!pd&&R&&!chal&&!modalOpen&&e.pointerType==='mouse'){tapAt(e);const lg=pickLetter();R.hovL=lg;cvE.style.cursor=lg?'pointer':'';return}
+    if(!pd||e.pointerId!==pd.id||!R)return;const dx=e.clientX-pd.x,dy=e.clientY-pd.y;
     if(!pd.moved&&Math.hypot(dx,dy)>7)pd.moved=true;if(pd.moved){R.camT=performance.now();R.camYaw=(R.camYaw||0)-dx*.008;R.camPitch=Math.max(.55,Math.min(1.7,(R.camPitch||1)+dy*.005));pd.x=e.clientX;pd.y=e.clientY;cvE.style.cursor='grabbing'}});
   const up=e=>{if(!pd||e.pointerId!==pd.id)return;const wasTap=!pd.moved;pd=null;cvE.style.cursor='';if(wasTap&&R&&!modalOpen&&!chal){tapAt(e);closeActs();if(!R.act&&!R.falling){const lg=pickLetter();if(lg){openActs(lg,e);return}}R.actGo=null;const p=new THREE.Vector3();if(R.ray.ray.intersectPlane(R.plane,p)){R.target={x:p.x,z:p.z};tapMark(p)}}};
   cvE.addEventListener('pointerup',up);cvE.addEventListener('pointercancel',()=>{pd=null});
@@ -1314,6 +1315,19 @@ function openActs(g,e){closeActs();const m=document.createElement('div');m.id='a
   m.addEventListener('pointerdown',ev=>ev.stopPropagation());m.addEventListener('pointerup',ev=>ev.stopPropagation());
   m.querySelectorAll('[data-k]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();sfx('pop',.95,.5);closeActs();goAct(g,b.dataset.k)});
   m.querySelector('.ax').onclick=ev=>{ev.stopPropagation();closeActs()}}
+/* Bulle au-dessus des lettres : montre qu'on peut cliquer dessus */
+let actTex=null;
+function actBubble(){if(!actTex)actTex=cTex((g,W,H)=>{g.fillStyle='rgba(23,36,58,.22)';rr(g,14,20,W-28,H-56,64);g.fill();g.fillStyle='#fff';rr(g,10,10,W-20,H-58,64);g.fill();
+  g.beginPath();g.moveTo(W/2-22,H-50);g.lineTo(W/2,H-12);g.lineTo(W/2+22,H-50);g.closePath();g.fill();
+  g.font='84px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';g.textAlign='center';g.textBaseline='middle';['🤗','😂','💃'].forEach((e,i)=>g.fillText(e,W/2+(i-1)*104,(H-48)/2+6))},380,180);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:actTex,transparent:true,depthWrite:false}));sp.scale.set(1.9,.9,1);sp.renderOrder=12;return sp}
+function actBubbles(time){const near=[],p=R.pos;letterTargets().forEach((g,i)=>{if(g.userData.ph!==undefined&&R.dancers3d.includes(g))return;
+    let b=g.userData.bub;if(!b){b=g.userData.bub=actBubble();R.scene.add(b)}
+    const busy=(R.act&&R.act.g===g)||(R.actGo&&R.actGo.g===g)||modalOpen;b.visible=!busy&&!chal;
+    const d=Math.hypot(g.position.x-p.x,g.position.z-p.z),hov=R.hovL===g;
+    const sc=(hov?1.18:1)*(d<7?1:.85)*(1+Math.sin(time*4+i)*.05);b.scale.set(1.9*sc,.9*sc,1);
+    b.position.set(g.position.x,g.position.y+(g.userData.bubY||3.25)+Math.sin(time*2.4+i)*.1,g.position.z);if(d<5)near.push(g)});
+  if(near.length&&!S.actTip&&!modalOpen&&!R.act){S.actTip=1;save();caption('Clique sur une lettre pour lui faire un câlin, rire ou danser avec elle !');toast('🤗 Clique sur la lettre !')}}
 function closeActs(){const m=$('acts');if(m)m.remove()}
 function goAct(g,k){const p=R.pos,gx=g.position.x,gz=g.position.z,dx=p.x-gx,dz=p.z-gz,d=Math.hypot(dx,dz)||1;R.actGo={g,k};
   if(d<2.2){R.target=null;startAct();return}R.target={x:gx+dx/d*1.6,z:gz+dz/d*1.6};tapMark(new THREE.Vector3(R.target.x,0,R.target.z))}
@@ -1391,7 +1405,7 @@ function loop3D(t){
   if(R.cine)cineTick(dt,time,base);
   R.tops.forEach(t=>{const hide=Math.hypot(t.x-p.x,t.z-p.z)>1.2&&segDist(t.x,t.z,[p.x,p.z],[R.cam.x,R.cam.z])<3.4;const o=hide?.25:1;if(t.m.opacity!==o){t.m.opacity+=(o-t.m.opacity)*.25;if(Math.abs(t.m.opacity-o)<.03)t.m.opacity=o}t.m.depthWrite=t.m.opacity>.9});
   R.sun.position.set(p.x+30,46,p.z+22);R.sun.target.position.set(p.x,0,p.z);R.sun.target.updateMatrixWorld();
-  syncHero(dt,time);actTick(dt,time);R.starsP.position.copy(R.camera.position);R.sunS.position.set(R.camera.position.x+70,R.sunY??70,R.camera.position.z-220);tickSky(dt);
+  syncHero(dt,time);actTick(dt,time);actBubbles(time);R.starsP.position.copy(R.camera.position);R.sunS.position.set(R.camera.position.x+70,R.sunY??70,R.camera.position.z-220);tickSky(dt);
   if((R.miniT=(R.miniT||0)+dt)>.08){R.miniT=0;drawMini(time)}
   draw3D();
   requestAnimationFrame(loop3D);
