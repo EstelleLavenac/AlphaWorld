@@ -685,9 +685,9 @@ function customize(root,k,L0){
     const hitAt=(o,d)=>{const a=toW(o),b=toW(o.clone().add(d));rc.set(a,b.sub(a).normalize());const h=rc.intersectObject(body,true);return h.length?loc(h[0].point):null};
     const V=(x,y,z)=>new T.Vector3(x,y,z);
     /* segment de la lettre traversé par une ligne : on garde le morceau qui porte le visage (ex. la jambe gauche du M) */
-    const seg=(o,d,ax,c0)=>{const a=toW(o),b2=toW(o.clone().add(d));rc.set(a,b2.sub(a).normalize());const hs=rc.intersectObject(body,true).map(h=>loc(h.point)[ax]).sort((p,q)=>p-q);if(hs.length<2)return null;
-      const sg=[];for(let k=0;k+1<hs.length;k+=2)sg.push([hs[k],hs[k+1]]);let best=sg[0],bd=1e9;sg.forEach(g=>{const dd=c0<g[0]?g[0]-c0:c0>g[1]?c0-g[1]:0;if(dd<bd){bd=dd;best=g}});return best};
-    const slice=y=>{const sx=seg(V(ex-5,y,cz2),V(1,0,0),'x',ex);if(!sx)return null;const cx=(sx[0]+sx[1])/2,sz=seg(V(cx,y,cz2-5),V(0,0,1),'z',cz2);
+    const seg=(o,d,ax,c0,full)=>{const a=toW(o),b2=toW(o.clone().add(d));rc.set(a,b2.sub(a).normalize());const hs=rc.intersectObject(body,true).map(h=>loc(h.point)[ax]).sort((p,q)=>p-q);if(hs.length<2)return null;
+      const sg=[];if(full)return[hs[0],hs[hs.length-1]];for(let k=0;k+1<hs.length;k+=2)sg.push([hs[k],hs[k+1]]);let best=sg[0],bd=1e9;sg.forEach(g=>{const dd=c0<g[0]?g[0]-c0:c0>g[1]?c0-g[1]:0;if(dd<bd){bd=dd;best=g}});return best};
+    const slice=(y,full)=>{const sx=seg(V(ex-5,y,cz2),V(1,0,0),'x',ex,full);if(!sx)return null;const cx=(sx[0]+sx[1])/2,sz=seg(V(cx,y,cz2-5),V(0,0,1),'z',cz2,full);
       return{cx,rx:Math.max(.18,(sx[1]-sx[0])/2),cz:sz?(sz[0]+sz[1])/2:cz2,rz:sz?Math.max(.15,(sz[1]-sz[0])/2):dp,fz:sz?sz[1]:fz,bz:sz?sz[0]:bz}};
     const surf=(y,dir)=>{for(const dx of[0,.12,-.12,.25,-.25,.4,-.4,.6,-.6]){const h=hitAt(V(ex+dx,y,cz2+dir*5),V(0,0,-dir));if(h)return h}return V(ex,y,dir>0?fz:bz)};
     const mbB=mb?{lo:loc(mb.min).y}:null,eyeC=eb?loc(eb.getCenter(new T.Vector3())):V(ex,eyeTop-.15,fz);
@@ -712,7 +712,7 @@ function customize(root,k,L0){
     if(W_.includes('masque')&&eb){const er=Math.max(.26,(eb.max.x-eb.min.x)/2+.08),eh=Math.max(.18,(eb.max.y-eb.min.y)/2+.06),ez=loc(new T.Vector3(0,0,eb.max.z)).z+.04;
       putW(new T.BoxGeometry(er*2,eh*2,.07),std('#3fc1c9'),eyeC.x,eyeC.y,ez);putW(new T.BoxGeometry(er*2-.08,eh*2-.08,.02),new T.MeshStandardMaterial({color:lin3('#bff6ff'),roughness:.1,transparent:true,opacity:.5}),eyeC.x,eyeC.y,ez+.045);
       const es=slice(eyeC.y)||nk;putW(new T.CylinderGeometry(.045,.045,.7,10),std('#ffd23f'),es.cx+es.rx+.06,eyeC.y+.2,es.cz);putW(new T.TorusGeometry(.08,.03,8,12,Math.PI),std('#ffd23f'),es.cx+es.rx-.02,eyeC.y+.55,es.cz,{r:[0,0,Math.PI]})}
-    if(W_.includes('bouee')){const s3=slice(waistY)||nk,rx=s3.rx+.16,rz=s3.rz+.16;for(let k=0;k<8;k++)putW(new T.TorusGeometry(rx,.13,10,8,Math.PI/4),std(k%2?'#ffffff':'#f05d5e'),s3.cx,waistY,s3.cz,{r:[Math.PI/2,0,k*Math.PI/4],s:[1,rz/rx,1]})}
+    if(W_.includes('bouee')){const s3=slice(waistY,true)||nk,rx=s3.rx+.16,rz=s3.rz+.16;for(let k=0;k<8;k++)putW(new T.TorusGeometry(rx,.13,10,8,Math.PI/4),std(k%2?'#ffffff':'#f05d5e'),s3.cx,waistY,s3.cz,{r:[Math.PI/2,0,k*Math.PI/4],s:[1,rz/rx,1]})}
     if(W_.includes('cache_oreilles')){const es=slice(eyeC.y+.05)||nk,y0=Math.min(tp.y-.1,eyeC.y+.12);putW(new T.TorusGeometry(es.rx+.06,.035,8,24,Math.PI),std('#f05d8f'),es.cx,y0,es.cz);[-1,1].forEach(sd=>putW(new T.SphereGeometry(.16,14,10),std('#ffd1e3'),es.cx+sd*(es.rx+.06),y0,es.cz,{s:[.6,1,1]}))}
     if(W_.includes('chapeau_pirate')){const y0=tp.y+lift,blk=std('#22223a');putW(new T.CylinderGeometry(.55,.55,.05,3),blk,tp.x,y0+.03,cz2,{r:[0,Math.PI/2,0],s:[1,1,.8]});putW(new T.SphereGeometry(.3,20,10,0,Math.PI*2,0,Math.PI/2),blk,tp.x,y0+.04,cz2);
       putW(new T.CircleGeometry(.09,16),std('#ffffff'),tp.x,y0+.2,cz2+.3);putW(new T.BoxGeometry(.6,.04,.04),std('#f2c94c',{metalness:.4}),tp.x,y0+.07,cz2+.28)}
