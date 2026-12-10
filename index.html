@@ -615,7 +615,7 @@ function customize(root,k,L0){
   let base=root;while(base.children.length===1&&!base.isMesh)base=base.children[0];
   const accs=[];base.children.forEach(c=>{if(!PARTS_RX.test(c.name||'')&&!c.userData.look)accs.push(c)});
   const headwear=c=>{const b=box(c);return (b.min.y+b.max.y)/2>eyeTop-.02};
-  const W_=Lk.wear||[],hatOn=W_.includes('chapeau')||W_.includes('couronne')||W_.includes('casquette');accs.forEach(c=>{c.visible=Lk.acc&&!((Lk.hair!=='none'||hatOn)&&headwear(c))&&!((W_.includes('cape')||W_.includes('sac'))&&!headwear(c)&&box(c).getCenter(new T.Vector3()).z<0)});
+  const W_=Lk.wear||[],hatOn=['chapeau','couronne','casquette','chapeau_pirate','bonnet','casque_spatial'].some(k=>W_.includes(k));accs.forEach(c=>{c.visible=Lk.acc&&!((Lk.hair!=='none'||hatOn)&&headwear(c))&&!(['cape','sac','cape_neige','jetpack'].some(k=>W_.includes(k))&&!headwear(c)&&box(c).getCenter(new T.Vector3()).z<0)});
   /* Expression */
   const dark=new T.MeshStandardMaterial({color:lin3('#4a1f2b'),roughness:.6}),pink=new T.MeshStandardMaterial({color:lin3('#ff7b93'),roughness:.6}),ink=new T.MeshStandardMaterial({color:lin3('#2a2030'),roughness:.6});
   const mb=mouthM.length?mouthM.reduce((b,m)=>b.union(box(m)),new T.Box3()):null;
