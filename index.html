@@ -662,7 +662,7 @@ function customize(root,k,L0){
   }
   /* Trésors gagnés : lunettes, cape, chapeau, couronne */
   if(W_.length){
-    const ray2=new T.Raycaster();ray2.set(new T.Vector3(ex,bb.max.y+3,(bb.min.z+bb.max.z)/2),new T.Vector3(0,-1,0));const hh=ray2.intersectObject(body,true);
+    const ray2=new T.Raycaster();let hh=[];for(const dx of[0,.15,-.15,.3,-.3,.45,-.45,.6,-.6]){ray2.set(new T.Vector3(ex+dx,bb.max.y+3,(bb.min.z+bb.max.z)/2),new T.Vector3(0,-1,0));const h2=ray2.intersectObject(body,true);if(h2.length&&(!hh.length||h2[0].point.y>hh[0].point.y+.02))hh=h2;if(hh.length&&hh[0].point.y>=eyeTop)break}
     const tp=loc(hh.length?hh[0].point:new T.Vector3(ex,bb.max.y,0)),cz2=loc(new T.Vector3(0,0,(bb.min.z+bb.max.z)/2)).z,lift=Lk.hair!=='none'?.14:0;
     const std=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:lin3(c),roughness:.45},o));
     const putW=(geo,mat,x,y,z,o={})=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);if(o.r)m.rotation.set(...o.r);if(o.s)m.scale.set(...o.s);m.castShadow=true;m.userData.look=1;root.add(m);return m};
@@ -670,9 +670,6 @@ function customize(root,k,L0){
       [-1,1].forEach(sd=>{const g=eyesM.filter(m=>(box(m).getCenter(new T.Vector3()).x>ex)===(sd>0));if(!g.length)return;const b=g.reduce((a2,m)=>a2.union(box(m)),new T.Box3()),c=loc(b.getCenter(new T.Vector3())),r=Math.max(b.max.x-b.min.x,b.max.y-b.min.y)/2*1.25,ez=loc(new T.Vector3(0,0,b.max.z)).z+.03;
         putW(new T.TorusGeometry(r,.03,8,24),frame,c.x,c.y,ez);putW(new T.CircleGeometry(r*.96,24),lens,c.x,c.y,ez-.005);cs.push({c,r,ez})});
       if(cs.length===2){const [a2,b2]=cs.sort((p,q)=>p.c.x-q.c.x);const len=(b2.c.x-b2.r)-(a2.c.x+a2.r);if(len>0)putW(new T.BoxGeometry(len,.035,.035),frame,(a2.c.x+a2.r+b2.c.x-b2.r)/2,(a2.c.y+b2.c.y)/2+.02,(a2.ez+b2.ez)/2)}}
-    if(W_.includes('cape')){const top_=Math.min(eyeTop-.3,tp.y-.35),bot=.25,hgt=Math.max(.5,top_-bot),wd=(bb.max.x-bb.min.x),dp=(bb.max.z-bb.min.z);
-      const cape=putW(new T.CylinderGeometry(.42,.7,hgt,24,1,true,Math.PI/2,Math.PI),std('#e8475f',{side:T.DoubleSide}),ex,bot+hgt/2,cz2,{s:[Math.max(1,wd/1.3),1,Math.max(.8,dp/.9)]});
-      putW(new T.TorusGeometry(.12,.04,8,16),std('#f2c94c',{metalness:.4}),ex,top_-.02,loc(new T.Vector3(0,0,bb.max.z)).z-.05)}
     if(W_.includes('chapeau')){const y0=tp.y+lift;putW(new T.CylinderGeometry(.5,.5,.05,28),std('#5b4bd6'),tp.x,y0+.02,cz2);putW(new T.ConeGeometry(.32,.85,24),std('#6c5ce7'),tp.x,y0+.45,cz2,{r:[0,0,.12]});
       putW(new T.TorusGeometry(.3,.035,8,24),std('#f2c94c',{metalness:.4}),tp.x,y0+.1,cz2,{r:[Math.PI/2,0,0]});putW(new T.OctahedronGeometry(.08),std('#ffe066',{emissive:lin3('#ffd23f'),emissiveIntensity:.6}),tp.x+.1,y0+.5,cz2+.22)}
     if(W_.includes('couronne')){const y0=tp.y+lift,gold=std('#f2c94c',{metalness:.5,roughness:.3,side:T.DoubleSide});putW(new T.CylinderGeometry(.27,.3,.2,20,1,true),gold,tp.x,y0+.1,cz2);
@@ -680,30 +677,45 @@ function customize(root,k,L0){
     const fz=loc(new T.Vector3(0,0,bb.max.z)).z,bz=loc(new T.Vector3(0,0,bb.min.z)).z,midY=Math.min(eyeTop-.3,tp.y-.35);
     if(W_.includes('casquette')){const y0=tp.y+lift,cm=std('#2f86e0');putW(new T.SphereGeometry(.34,24,12,0,Math.PI*2,0,Math.PI/2),cm,tp.x,y0-.02,cz2,{s:[1,.75,1]});
       putW(new T.CylinderGeometry(.3,.3,.04,24,1,false,-Math.PI/2,Math.PI),std('#17243a'),tp.x,y0,cz2+.22,{s:[1,1,1.1]});putW(new T.SphereGeometry(.05,10,8),std('#ffd23f'),tp.x,y0+.25,cz2)}
-    if(W_.includes('sac')){const y=Math.max(.7,midY-.45);putW(new T.BoxGeometry(.62,.72,.32),std('#e8a33c'),ex,y,bz-.12);putW(new T.BoxGeometry(.5,.28,.08),std('#c97f22'),ex,y-.12,bz-.3);
-      [-1,1].forEach(sd=>putW(new T.BoxGeometry(.07,.66,.05),std('#7a4b23'),ex+sd*.2,y+.02,bz-.3))}
-    if(W_.includes('echarpe')){const y=Math.max(.8,midY-.05),wd=Math.max(.5,(bb.max.x-bb.min.x)*.5);putW(new T.TorusGeometry(wd*.6,.09,8,24),std('#f05d5e'),ex,y,cz2,{r:[Math.PI/2,0,0],s:[1,Math.max(.6,(bb.max.z-bb.min.z)/(wd*1.4)),1]});
-      putW(new T.BoxGeometry(.16,.45,.06),std('#f05d5e'),ex+.12,y-.25,fz+.06,{r:[0,0,.15]})}
-    if(W_.includes('medaille')){const y=Math.max(.7,midY-.5),gold=std('#f2c94c',{metalness:.5,roughness:.3,emissive:lin3('#b8860b'),emissiveIntensity:.25});
-      putW(new T.CylinderGeometry(.17,.17,.05,24),gold,ex,y,fz+.05,{r:[Math.PI/2,0,0]});putW(new T.BoxGeometry(.12,.22,.03),std('#3996d2'),ex,y+.22,fz+.04)}
     /* Trésors des nouveaux mondes */
     const wd=Math.max(.5,(bb.max.x-bb.min.x)*.5),dp=Math.max(.4,(bb.max.z-bb.min.z)*.5),glow=(c,i=.5)=>std(c,{emissive:lin3(c),emissiveIntensity:i});
     const star5=(ro,ri,d)=>{const sh=new T.Shape();for(let k=0;k<10;k++){const a2=k/10*Math.PI*2-Math.PI/2,r=k%2?ri:ro;k?sh.lineTo(Math.cos(a2)*r,-Math.sin(a2)*r):sh.moveTo(Math.cos(a2)*r,-Math.sin(a2)*r)}return new T.ExtrudeGeometry(sh,{depth:d,bevelEnabled:true,bevelThickness:.02,bevelSize:.02,bevelSegments:1})};
-    if(W_.includes('masque')){const y=Math.max(.9,eyeTop-.1),ez=fz+.06;putW(new T.BoxGeometry(.62,.3,.08),std('#3fc1c9'),ex,y,ez);putW(new T.BoxGeometry(.54,.22,.02),new T.MeshStandardMaterial({color:lin3('#bff6ff'),roughness:.1,transparent:true,opacity:.55}),ex,y,ez+.05);
-      putW(new T.CylinderGeometry(.045,.045,.7,10),std('#ffd23f'),ex+wd*.75,y+.25,cz2+.1);putW(new T.TorusGeometry(.08,.03,8,12,Math.PI),std('#ffd23f'),ex+wd*.75-.08,y+.6,cz2+.1,{r:[0,0,Math.PI]})}
-    if(W_.includes('bouee')){const y=Math.max(.55,midY-.75);for(let k=0;k<8;k++)putW(new T.TorusGeometry(wd*1.05,.13,10,8,Math.PI/4),std(k%2?'#ffffff':'#f05d5e'),ex,y,cz2,{r:[Math.PI/2,0,k*Math.PI/4],s:[1,Math.max(.7,dp/wd),1]})}
+    /* Placement qui suit la vraie forme de la lettre : rayons sur le corps pour trouver le cou, la poitrine, le dos */
+    root.updateMatrixWorld(true);const toW=v=>v.clone().applyMatrix4(root.matrixWorld),rc=new T.Raycaster();
+    const hitAt=(o,d)=>{const a=toW(o),b=toW(o.clone().add(d));rc.set(a,b.sub(a).normalize());const h=rc.intersectObject(body,true);return h.length?loc(h[0].point):null};
+    const V=(x,y,z)=>new T.Vector3(x,y,z);
+    const slice=y=>{const l=hitAt(V(ex-5,y,cz2),V(1,0,0)),r=hitAt(V(ex+5,y,cz2),V(-1,0,0));if(!l||!r)return null;const cx=(l.x+r.x)/2,f=hitAt(V(cx,y,cz2+5),V(0,0,-1)),b=hitAt(V(cx,y,cz2-5),V(0,0,1));
+      return{cx,rx:Math.max(.18,(r.x-l.x)/2),cz:f&&b?(f.z+b.z)/2:cz2,rz:f&&b?Math.max(.15,(f.z-b.z)/2):dp,fz:f?f.z:fz,bz:b?b.z:bz}};
+    const surf=(y,dir)=>{for(const dx of[0,.12,-.12,.25,-.25,.4,-.4,.6,-.6]){const h=hitAt(V(ex+dx,y,cz2+dir*5),V(0,0,-dir));if(h)return h}return V(ex,y,dir>0?fz:bz)};
+    const mbB=mb?{lo:loc(mb.min).y}:null,eyeC=eb?loc(eb.getCenter(new T.Vector3())):V(ex,eyeTop-.15,fz);
+    const neckY=Math.max(.55,mbB?mbB.lo-.13:eyeTop-.62),chestY=Math.max(.45,neckY-.36),waistY=Math.max(.42,Math.min(chestY-.4,(bb.min.y+neckY)/2));
+    const nk=slice(neckY)||{cx:ex,rx:wd*.6,cz:cz2,rz:dp*.6,fz,bz};
+    if(W_.includes('echarpe')){const rx=nk.rx+.07,rz=nk.rz+.07;putW(new T.TorusGeometry(rx,.09,8,28),std('#f05d5e'),nk.cx,neckY,nk.cz,{r:[Math.PI/2,0,0],s:[1,rz/rx,1]});
+      const p=surf(neckY-.27,1);putW(new T.BoxGeometry(.16,.42,.06),std('#f05d5e'),p.x+.1,neckY-.24,p.z+.06,{r:[0,0,.15]})}
+    const front=surf(chestY,1),back=surf(chestY,-1);
+    if(W_.includes('medaille')){const gold=std('#f2c94c',{metalness:.5,roughness:.3,emissive:lin3('#b8860b'),emissiveIntensity:.25});
+      putW(new T.CylinderGeometry(.16,.16,.05,24),gold,front.x,chestY,front.z+.05,{r:[Math.PI/2,0,0]});putW(new T.BoxGeometry(.11,.2,.03),std('#3996d2'),front.x,chestY+.2,front.z+.03)}
+    if(W_.includes('etoile_mer'))putW(star5(.2,.09,.05),std('#ff8c5a'),front.x,chestY,front.z+.02);
+    if(W_.includes('etoile'))putW(star5(.19,.085,.05),glow('#ffd23f',.7),front.x,chestY,front.z+.02);
+    if(W_.includes('flocon')){const m=glow('#bfe9ff',.6);for(let k=0;k<3;k++)putW(new T.BoxGeometry(.36,.05,.03),m,front.x,chestY,front.z+.05,{r:[0,0,k*Math.PI/3]});putW(new T.SphereGeometry(.06,10,8),m,front.x,chestY,front.z+.07)}
+    if(W_.includes('sac')){const y=Math.max(.55,chestY-.15);putW(new T.BoxGeometry(.6,.7,.3),std('#e8a33c'),back.x,y,back.z-.15);putW(new T.BoxGeometry(.48,.26,.08),std('#c97f22'),back.x,y-.12,back.z-.33);
+      [-1,1].forEach(sd=>putW(new T.BoxGeometry(.07,.62,.05),std('#7a4b23'),back.x+sd*.2,y+.02,back.z-.33))}
+    if(W_.includes('jetpack')){const y=Math.max(.6,chestY-.1);[-1,1].forEach(sd=>{putW(new T.CylinderGeometry(.13,.13,.6,16),std('#d6d2ff',{metalness:.4,roughness:.35}),back.x+sd*.16,y,back.z-.16);putW(new T.ConeGeometry(.11,.22,12),glow('#ff9f43',1),back.x+sd*.16,y-.42,back.z-.16,{r:[Math.PI,0,0]})})}
+    const capeAt=(col,clasp)=>{const top_=neckY,bot=.22,hgt=Math.max(.5,top_-bot),s2=slice((top_+bot)/2)||nk,rx=Math.max(nk.rx,s2.rx)+.08,rz=Math.max(nk.rz,s2.rz)+.06;
+      putW(new T.CylinderGeometry(rx*.85,rx*1.2,hgt,24,1,true,Math.PI/2,Math.PI),std(col,{side:T.DoubleSide}),nk.cx,bot+hgt/2,nk.cz,{s:[1,1,rz/rx]});
+      if(clasp)putW(new T.TorusGeometry(.11,.035,8,16),clasp,nk.cx,top_-.02,nk.fz+.03);else putW(new T.TorusGeometry(rx*.9,.07,8,20,Math.PI),std('#ffffff'),nk.cx,top_,nk.cz,{r:[Math.PI/2,0,Math.PI],s:[1,rz/rx,1]})};
+    if(W_.includes('cape'))capeAt('#e8475f',std('#f2c94c',{metalness:.4}));
+    if(W_.includes('cape_neige'))capeAt('#f4f8ff',null);
+    if(W_.includes('masque')&&eb){const er=Math.max(.26,(eb.max.x-eb.min.x)/2+.08),eh=Math.max(.18,(eb.max.y-eb.min.y)/2+.06),ez=loc(new T.Vector3(0,0,eb.max.z)).z+.04;
+      putW(new T.BoxGeometry(er*2,eh*2,.07),std('#3fc1c9'),eyeC.x,eyeC.y,ez);putW(new T.BoxGeometry(er*2-.08,eh*2-.08,.02),new T.MeshStandardMaterial({color:lin3('#bff6ff'),roughness:.1,transparent:true,opacity:.5}),eyeC.x,eyeC.y,ez+.045);
+      const es=slice(eyeC.y)||nk;putW(new T.CylinderGeometry(.045,.045,.7,10),std('#ffd23f'),es.cx+es.rx+.06,eyeC.y+.2,es.cz);putW(new T.TorusGeometry(.08,.03,8,12,Math.PI),std('#ffd23f'),es.cx+es.rx-.02,eyeC.y+.55,es.cz,{r:[0,0,Math.PI]})}
+    if(W_.includes('bouee')){const s3=slice(waistY)||nk,rx=s3.rx+.16,rz=s3.rz+.16;for(let k=0;k<8;k++)putW(new T.TorusGeometry(rx,.13,10,8,Math.PI/4),std(k%2?'#ffffff':'#f05d5e'),s3.cx,waistY,s3.cz,{r:[Math.PI/2,0,k*Math.PI/4],s:[1,rz/rx,1]})}
+    if(W_.includes('cache_oreilles')){const es=slice(eyeC.y+.05)||nk,y0=Math.min(tp.y-.1,eyeC.y+.12);putW(new T.TorusGeometry(es.rx+.06,.035,8,24,Math.PI),std('#f05d8f'),es.cx,y0,es.cz);[-1,1].forEach(sd=>putW(new T.SphereGeometry(.16,14,10),std('#ffd1e3'),es.cx+sd*(es.rx+.06),y0,es.cz,{s:[.6,1,1]}))}
     if(W_.includes('chapeau_pirate')){const y0=tp.y+lift,blk=std('#22223a');putW(new T.CylinderGeometry(.55,.55,.05,3),blk,tp.x,y0+.03,cz2,{r:[0,Math.PI/2,0],s:[1,1,.8]});putW(new T.SphereGeometry(.3,20,10,0,Math.PI*2,0,Math.PI/2),blk,tp.x,y0+.04,cz2);
       putW(new T.CircleGeometry(.09,16),std('#ffffff'),tp.x,y0+.2,cz2+.3);putW(new T.BoxGeometry(.6,.04,.04),std('#f2c94c',{metalness:.4}),tp.x,y0+.07,cz2+.28)}
-    if(W_.includes('etoile_mer')){const y=Math.max(.7,midY-.5);putW(star5(.22,.1,.05),std('#ff8c5a'),ex,y,fz+.03)}
     if(W_.includes('bonnet')){const y0=tp.y+lift;putW(new T.SphereGeometry(.36,24,12,0,Math.PI*2,0,Math.PI/2),std('#3f8cff'),tp.x,y0-.04,cz2,{s:[1,.85,1]});putW(new T.TorusGeometry(.33,.07,8,24),std('#ffffff'),tp.x,y0-.02,cz2,{r:[Math.PI/2,0,0]});putW(new T.SphereGeometry(.12,14,10),std('#ffffff'),tp.x,y0+.34,cz2)}
-    if(W_.includes('cache_oreilles')){const y0=Math.max(1,tp.y-.15);putW(new T.TorusGeometry(wd*1.02,.035,8,24,Math.PI),std('#f05d8f'),ex,y0,cz2);[-1,1].forEach(sd=>putW(new T.SphereGeometry(.17,14,10),std('#ffd1e3'),ex+sd*wd*1.02,y0,cz2,{s:[.6,1,1]}))}
-    if(W_.includes('flocon')){const y=Math.max(.7,midY-.5),m=glow('#bfe9ff',.6);for(let k=0;k<3;k++)putW(new T.BoxGeometry(.4,.05,.03),m,ex,y,fz+.05,{r:[0,0,k*Math.PI/3]});putW(new T.SphereGeometry(.06,10,8),m,ex,y,fz+.07)}
-    if(W_.includes('cape_neige')){const top_=Math.min(eyeTop-.3,tp.y-.35),bot=.25,hgt=Math.max(.5,top_-bot);putW(new T.CylinderGeometry(.42,.72,hgt,24,1,true,Math.PI/2,Math.PI),std('#f4f8ff',{side:T.DoubleSide}),ex,bot+hgt/2,cz2,{s:[Math.max(1,wd*2/1.3),1,Math.max(.8,dp*2/.9)]});
-      putW(new T.TorusGeometry(.5,.08,8,20,Math.PI),std('#ffffff'),ex,top_,cz2-.05,{r:[0,0,Math.PI]})}
     if(W_.includes('casque_spatial')){const y0=tp.y-.05,r=Math.max(wd,.55)*1.15;putW(new T.SphereGeometry(r,28,18),new T.MeshStandardMaterial({color:lin3('#dff4ff'),roughness:.05,transparent:true,opacity:.28,depthWrite:false}),ex,y0-r*.35,cz2)}
     if(W_.includes('antennes')){const y0=tp.y+lift;[-1,1].forEach(sd=>{putW(new T.CylinderGeometry(.025,.025,.5,8),std('#5ef2b0'),tp.x+sd*.14,y0+.22,cz2,{r:[0,0,-sd*.25]});putW(new T.SphereGeometry(.08,12,10),glow('#5ef2b0',.8),tp.x+sd*.2,y0+.48,cz2)})}
-    if(W_.includes('jetpack')){const y=Math.max(.75,midY-.4);[-1,1].forEach(sd=>{putW(new T.CylinderGeometry(.13,.13,.6,16),std('#d6d2ff',{metalness:.4,roughness:.35}),ex+sd*.15,y,bz-.16);putW(new T.ConeGeometry(.11,.22,12),glow('#ff9f43',1),ex+sd*.15,y-.42,bz-.16,{r:[Math.PI,0,0]})})}
-    if(W_.includes('etoile')){const y=Math.max(.7,midY-.5);putW(star5(.2,.09,.05),glow('#ffd23f',.7),ex,y,fz+.03)}
   }
   return root;
 }
