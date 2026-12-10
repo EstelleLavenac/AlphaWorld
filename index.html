@@ -1413,7 +1413,8 @@ function nextGoal(){
 function enter(){
   ['home','setup'].forEach(k=>$(k).style.display='none');$('play').style.display='block';document.body.dataset.scr='play';
   if(typeof THREE==='undefined'){$('nogl').hidden=false;return}
-  if(!R){try{build3D()}catch(e){$('nogl').hidden=false;return}}
+  if(R&&R.wid!==WID){dispose3D()}
+  if(!R){try{build3D();R.wid=WID}catch(e){$('nogl').hidden=false;return}}
   partyOn=false;$('partyBox').hidden=true;confetti(false);playMusic(worldMus());R.dancers.forEach(d=>R.scene.remove(d));R.dancers.length=0;R.dancers3d.forEach(d=>R.scene.remove(d));R.dancers3d.length=0;
   refreshWorld();hud();
   if(!running){running=true;lt=performance.now();requestAnimationFrame(loop3D)}
