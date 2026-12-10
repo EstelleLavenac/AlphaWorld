@@ -934,7 +934,7 @@ $('setup').addEventListener('pointerdown',e=>{const b=e.target.closest('button,.
 $('play-btn').onclick=()=>{
   S.name=$('name').value.trim().slice(0,16);const cont=hasProgress();if(!cont)reset();save();
   $('setup').style.display='none';enter();
-  say(cont?`Re-bonjour ${S.name} ! On continue l'aventure.`:`Bienvenue ${S.name} dans la Vallée des Sons ! Déplace-toi avec le joystick, ou touche l'endroit où tu veux aller. Suis la flèche jaune jusqu'aux cristaux !`);
+  say(cont?`Re-bonjour ${S.name} ! On continue l'aventure.`:`Bienvenue ${S.name} dans ${W.short} ! Déplace-toi avec le joystick, ou touche l'endroit où tu veux aller. Suis la flèche jaune jusqu'aux cristaux !`);
 };
 $('restart').onclick=()=>{reset();drawSetup()};
 $('quit').onclick=()=>{running=false;playMusic(null);try{speechSynthesis.cancel()}catch(e){}confetti(false);if(R){S.px=+R.pos.x.toFixed(2);S.pz=+R.pos.z.toFixed(2)}save();show('home')};
@@ -1144,6 +1144,13 @@ function placeDesert(){
 const GALAXIE_COL={Grama:'#7b5cd6',Grama_ind:'#a98bff',Areia:'#cfc8f0',Terra:'#3c2f6e','Terra.001':'#463a80',Montanha:'#5b4bd6',material:'#4de3ff',Vitria_rgia__0:'#7af5ff',Espuma:'#c8f7ff',
   'Folhas.001':'#ff7ad9','Folhas.002':'#7af5ff',Tronco:'#2b2250','Tronco.001':'#2b2250',Castelo:'#d6d2ff',Telhado_castelo:'#ff5fa2',Pedras:'#8f86c9',Cactu:'#5ef2b0',Espinhos_cactu:'#ffe066',Madeira_Muito_clara:'#b9a6ff',Madeira_escura:'#5a4aa0',Madeira_clara:'#9d8cf0'};
 const GLOW={material:.9,Vitria_rgia__0:.6,'Folhas.001':.55,'Folhas.002':.55,Cactu:.4,Espinhos_cactu:.6,Telhado_castelo:.25,Grama_ind:.25};
+/* Regroupe les petits objets par matière : beaucoup moins d'appels de dessin (plus fluide sur tablette) */
+function mergeByMat(o){const T=THREE,groups=new Map();o.updateMatrixWorld(true);const inv=new T.Matrix4().copy(o.matrixWorld).invert();
+  o.traverse(m=>{if(!m.isMesh||Array.isArray(m.material)||!m.visible)return;const k=m.material;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(m)});
+  const out=new T.Group();groups.forEach((list,mat)=>{let pos=[],nor=[];list.forEach(m=>{let g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();g.applyMatrix4(new T.Matrix4().multiplyMatrices(inv,m.matrixWorld));if(!g.attributes.normal)g.computeVertexNormals();pos.push(g.attributes.position.array);nor.push(g.attributes.normal.array)});
+    const cat=a=>{const n=a.reduce((s,x)=>s+x.length,0),r=new Float32Array(n);let o2=0;a.forEach(x=>{r.set(x,o2);o2+=x.length});return r};
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(cat(pos),3));g.setAttribute('normal',new T.BufferAttribute(cat(nor),3));const mm=new T.Mesh(g,mat);mm.castShadow=true;mm.receiveShadow=true;out.add(mm)});
+  out.position.copy(o.position);out.scale.copy(o.scale);out.rotation.copy(o.rotation);return out}
 function placeHM(){const D=W.hm,id=WID;
   loadGLB(W.url).then(sc=>{if(!R||WID!==id)return;const T=THREE,o=prep(sc.clone(true));o.scale.setScalar(D.s);o.position.set(-D.cx*D.s,-D.gy,-D.cz*D.s);
     const auroras=[];
@@ -1151,11 +1158,15 @@ function placeHM(){const D=W.hm,id=WID;
       ms.forEach(mt=>{const nm=mt.name||'';if('metalness' in mt)mt.metalness=0;if(mt.map)mt.map.encoding=T.sRGBEncoding;if(mt.emissiveMap)mt.emissiveMap.encoding=T.sRGBEncoding;
         if(id==='glace'){if(nm==='Glass_Burst'||nm==='Cloudy')m.visible=false;
           if(/Aurora/.test(nm)){mt.blending=T.AdditiveBlending;mt.depthWrite=false;mt.transparent=true;mt.emissiveIntensity=1.2;m.castShadow=false;m.receiveShadow=false;auroras.push(mt)}
-          else if(mt.emissiveMap)mt.emissiveIntensity=.38}
+          else if(mt.emissiveMap)mt.emissiveIntensity=.38;
+          if(/FloatingIsland/.test(nm)){mt.transparent=false;mt.alphaTest=.5;mt.depthWrite=true}
+          if(/FloatingIsland_Base|Willow|Cager|Torus/.test(nm))m.castShadow=false;if(/FloatingIsland_Base/.test(nm))m.receiveShadow=false}
         if(id==='galaxie'){const c=GALAXIE_COL[nm];if(c&&!mt.userData.tinted){mt.userData.tinted=1;mt.vertexColors=false;mt.map=null;mt.color.set(c).convertSRGBToLinear();mt.roughness=.8;
           const g=GLOW[nm];if(g){mt.emissive=new T.Color(c).convertSRGBToLinear();mt.emissiveIntensity=g}mt.needsUpdate=true}}
+        if(id==='marin'&&/OuterRing|Statues|Ward|UnderOcean|Water|CoastFoam/.test(nm)){m.castShadow=false}
+        if(id==='marin'&&/Tentacles|Castle/.test(nm)){mt.transparent=true;(R.fades=R.fades||[]).push(m)}
         if(id==='marin'&&/Water|CoastFoam/.test(nm)){mt.transparent=true;mt.opacity=nm==='Water'?.88:.95;mt.depthWrite=nm!=='Water';m.receiveShadow=true}})});
-    R.scene.add(o);R.decorReady=true;R.auroras=auroras;
+    R.scene.add(id==='galaxie'?mergeByMat(o):o);R.decorReady=true;R.auroras=auroras;
     /* Ponts d'étoiles entre les îles flottantes */
     if(id==='galaxie'){const bm=R.M('#b9a6ff',{emissive:0x8b65cc,emissiveIntensity:.8}),sm=R.M('#ffe066',{emissive:0xffd23f,emissiveIntensity:1});
       (D.br||[]).forEach(([x1,z1,h1,x2,z2,h2])=>{const len=Math.hypot(x2-x1,z2-z1)+3,dy=h2-h1,m=new T.Mesh(new T.BoxGeometry(2.6,.25,Math.hypot(len,dy)),bm);
@@ -1516,6 +1527,8 @@ function loop3D(t){
   R.water.material.emissiveIntensity=.4+Math.sin(time*1.5)*.05;{const wm=R.water.material.map;if(wm){wm.offset.y=-time*.06;wm.offset.x=Math.sin(time*.3)*.04}}R.fx&&R.fx(dt,time);if(R.fall&&R.fall.material.map)R.fall.material.map.offset.y=(time*1.6)%1;
   R.npcs.forEach((n,i)=>{n.ex.position.y=n.y+2.4+Math.sin(time*3+i)*.12;const g=n.m3d;if(g&&g.userData.animal&&g.visible){const ii=g.userData.inner,b=Math.sin(time*2.2+i);ii.scale.y=ii.scale.x*(1+b*.025);const dx=R.pos.x-g.position.x,dz=R.pos.z-g.position.z;if(dx*dx+dz*dz<81){let dy=Math.atan2(dx,dz)-g.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));g.rotation.y+=dy*Math.min(1,dt*3)}}});
   R.clouds.forEach(c=>{c.position.x+=dt*.8;if(c.position.x>230)c.position.x=-230});
+  if(R.fades&&R.fades.length){R.fadeT=(R.fadeT||0)+dt;if(R.fadeT>.12){R.fadeT=0;const hp=R.hero.position.clone();hp.y+=1.2;const dir=hp.clone().sub(R.camera.position),dl=dir.length();R.fray=R.fray||new THREE.Raycaster();R.fray.set(R.camera.position,dir.normalize());R.fray.far=dl;const hit=new Set(R.fray.intersectObjects(R.fades,false).map(i=>i.object));R.fades.forEach(m=>{m.userData.fo=hit.has(m)?.28:1})}
+    R.fades.forEach(m=>{const mt=m.material,t=m.userData.fo??1;mt.opacity+=(t-mt.opacity)*Math.min(1,dt*6);mt.depthWrite=mt.opacity>.95})}
   if(R.auroras)R.auroras.forEach((m,i)=>{m.opacity=.22+.14*Math.sin(time*.55+i*1.7)});
   R.dancers.forEach((d,k)=>{d.position.y=(d.userData.y0||0)+Math.abs(Math.sin(time*5+k))*.55;d.material.rotation=Math.sin(time*4+k)*.25});
   R.dancers3d.forEach(d=>{const k=d.userData.ph;d.userData.inner.position.y=Math.abs(Math.sin(time*5+k))*.5;d.rotation.y+=dt*(k%2?2:-2);animParts(d,time*8+k,1)});
