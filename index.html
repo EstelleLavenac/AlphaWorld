@@ -66,7 +66,9 @@ button:focus-visible,select:focus-visible{outline:4px solid var(--violet);outlin
 .abc button{background:#f5f6f8;border-radius:16px;padding:6px 4px 2px;aspect-ratio:1/1.1;display:grid;place-items:end center}
 .abc button img,.abc button svg{display:block;width:100%;height:100%;object-fit:contain}
 .abc button.sel{background:#fff;box-shadow:0 0 0 3px var(--sun),0 8px 18px rgba(23,36,58,.15)}
-#play-btn:disabled{opacity:.45;pointer-events:none}
+#play-btn.wait{opacity:.6}
+#name.need{border-color:#ff6b6b!important;animation:needName .5s 2}
+@keyframes needName{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .linkbtn{background:none;color:#536071;font-size:15px;font-weight:800;text-decoration:underline;min-height:40px}
 .card-setup .voice{align-self:center;margin:0;background:#f5f6f8}
 #home::after{content:"";position:fixed;inset:0;background:radial-gradient(ellipse 80% 45% at 50% 50%,rgba(16,28,49,.5),rgba(16,28,49,.12) 75%),linear-gradient(180deg,rgba(16,28,49,.25),transparent 30%,transparent 70%,rgba(16,28,49,.3));z-index:0}
@@ -289,7 +291,7 @@ body::after{content:"";position:fixed;inset:0;background-image:var(--noise);opac
 .cas-bottom .seg.seg-s{background:#dbe7f5;align-self:flex-end}
 .cas-go{margin-left:auto;display:flex;align-items:center;gap:10px;min-height:72px;padding:0 30px 0 12px;border-radius:40px;background:linear-gradient(160deg,#55d17a,#2fae5a);color:#fff;font:900 24px Nunito,system-ui,sans-serif;box-shadow:0 10px 24px rgba(47,174,90,.45),inset 0 -4px 0 rgba(0,0,0,.12)}
 .cas-go b{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center;font-size:28px}
-.cas-go:disabled{opacity:.45;pointer-events:none}
+.cas-go.wait{opacity:.6}
 .cas-rail{scrollbar-width:none}.cas-rail::-webkit-scrollbar{display:none}.cas-panel{scrollbar-width:thin}
 @media (max-height:640px) and (orientation:landscape){.cas-rail{gap:8px;justify-content:center}.cas-rail i{width:48px;height:48px;font-size:22px}.cas-rail span{display:none}.cas-top{padding:8px 18px}.cas-bottom{padding:6px 18px 10px}.cas-go{min-height:58px}}
 @media (orientation:portrait),(max-width:620px) and (min-height:521px){
@@ -437,7 +439,7 @@ body::after{content:"";position:fixed;inset:0;background-image:var(--noise);opac
     <footer class="cas-bottom">
       <div class="cas-namebox"><label class="flabel" for="name">Ton prénom</label><input id="name" type="text" maxlength="16" autocomplete="off" placeholder="Écris ton prénom"></div>
       <div class="seg seg-s" id="lvl"><button data-l="cp">CP</button><button data-l="ce1">CE1</button></div>
-      <button class="cas-go" id="play-btn" disabled><b>✔</b><span>Jouer</span></button>
+      <button class="cas-go" id="play-btn"><b>✔</b><span>Jouer</span></button>
     </footer>
   </div>
 </section>
@@ -925,7 +927,7 @@ function drawSetup(){
   $('abc').innerHTML=LETTERS.map(k=>`<button data-k="${k}" class="${S.letter===k?'sel':''}" aria-label="Lettre ${k.toUpperCase()}">${letterHTML(k)}</button>`).join('');
   drawLook();
   document.querySelectorAll('#lvl button').forEach(b=>b.classList.toggle('sel',b.dataset.l===S.lvl));
-  $('play-btn').disabled=!$('name').value.trim();
+  $('play-btn').classList.toggle('wait',!$('name').value.trim());
   $('restart').hidden=!hasProgress();
   $('play-btn').querySelector('span').textContent=hasProgress()?'Continuer':'Jouer';
 }
@@ -942,12 +944,13 @@ document.querySelectorAll('.mute:not(#mute2)').forEach(b=>{b.textContent=S.mute?
 $('mute2').addEventListener('click',e=>{e.stopPropagation();toggleMute()});const sndIcon=()=>{$('mute2').textContent=S.mute?'🔇':'🔊'};sndIcon();
 $('abc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.letter=b.dataset.k;save();drawSetup();say(`Tu as choisi ${NAMES[S.letter]}, la lettre ${S.letter.toUpperCase()} !`)});
 $('lvl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.lvl=b.dataset.l;save();drawSetup()});
-$('name').addEventListener('input',()=>{$('play-btn').disabled=!$('name').value.trim()});
+$('name').addEventListener('input',()=>{$('play-btn').classList.toggle('wait',!$('name').value.trim());$('name').classList.remove('need')});
 $('name').addEventListener('keydown',e=>{if(e.key==='Enter'&&$('name').value.trim())$('play-btn').click()});
 const reset=()=>{S.px=W.spawn[0];S.pz=W.spawn[1];S.done=[];S.stars=[];S.coins=[];S.talked=[];S.mis={};S.mot={w:null,got:[]};S.son={n:0};if(R){partyOn=false;dispose3D()}save()};
 $('setup').addEventListener('pointerdown',()=>{if(!curMus&&$('setup').style.display!=='none'){unlockAudio();playMusic('create')}},true);
 $('setup').addEventListener('pointerdown',e=>{const b=e.target.closest('button,.opt,[data-k],[data-v]');if(!b)return;sfx('pop',.92+Math.random()*.22,.6)},true);
 $('play-btn').onclick=()=>{
+  if(!$('name').value.trim()){const n=$('name');n.classList.remove('need');void n.offsetWidth;n.classList.add('need');try{n.focus({preventScroll:false});n.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}say('Écris d\'abord ton prénom, puis appuie sur Jouer !');return}
   S.name=$('name').value.trim().slice(0,16);const cont=hasProgress();if(!cont)reset();save();
   $('setup').style.display='none';enter();
   say(cont?`Re-bonjour ${S.name} ! On continue l'aventure.`:`Bienvenue ${S.name} dans ${W.short} ! Déplace-toi avec le joystick, ou touche l'endroit où tu veux aller. Suis la flèche jaune jusqu'aux cristaux !`);
